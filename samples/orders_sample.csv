@@ -1,0 +1,13 @@
+order_id,customer,country,order_date,quantity,amount,currency
+1001,Ana,Germany,2026-01-03,2,40.00,EUR
+1002,Ben,germany,2026-01-04,1,19.50,EUR
+1003,Cara,France,05/01/2026,3,61.00,EUR
+1004,Dev,France,2026-01-06,-1,22.00,EUR
+1005,Eli,Spain,2026-01-07,2,N/A,EUR
+1006,Fay,Spain ,2026-01-08,1,18.00,EUR
+1007,Gus,Germany,2026-01-09,2,38.00,EUR
+1008,Hal,France,2026-01-10,1,21.00,EUR
+1009,Ivy,Spain,2026-01-11,4,twelve,EUR
+1010,Jo,Germany,2026-01-12,2,41.00,EUR
+1010,Jo,Germany,2026-01-12,2,41.00,EUR
+1011,Kim,France,2026-01-13,1,9999.00,EUR
