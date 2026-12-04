@@ -4,7 +4,7 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 ## Status
 
-Session 1: a data check script with fixed rules and no model. The dataset, fraud baselines and agent are not built yet.
+In progress: data checked and explored, a first fraud rule drafted, and one of four query tools served over MCP. The model baseline and the agent are not built yet.
 
 ## Run
 
@@ -36,10 +36,20 @@ Or work in the notebook, `exercises/explore.ipynb`:
 .venv/bin/jupyter lab exercises/explore.ipynb
 ```
 
+## Query tools (MCP)
+
+Build the database once (needs both Sparkov CSV files in `data/`). It leaves out the fraud label and personal details:
+
+```bash
+.venv/bin/python src/build_database.py
+```
+
+`.mcp.json` registers the `fraud-data` server for Claude Code. Its first tool, `get_card_history`, returns a card's earlier activity for one transaction, with the SQL behind it.
+
 ## Test
 
 ```bash
-python3 -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 ## What the data check covers

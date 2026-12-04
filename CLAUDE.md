@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Fraud Alert Investigator: an agent that investigates a suspicious card transaction and recommends **escalate**, **dismiss** or **needs more info**, with evidence. It is a 2-week course capstone with a 20-hour budget. [capstone-brief.md](capstone-brief.md) is the source of truth for scope, targets, test cases and the session plan.
 
-**Live system:** a read-only DuckDB database over Sparkov, served through MCP (not built yet).
+**Live system:** a read-only DuckDB database over Sparkov, served through MCP (`fraud-data`, registered in `.mcp.json`).
 
-Current state: Session 1. The data check script and exploration exercises exist. The fraud baselines, query tools, MCP server, skill, subagents and evals do not.
+Current state: the data check script, exploration exercises, a first fraud rule (in the notebook) and one query tool (`get_card_history`) exist. The logistic regression baseline, the other three tools, the skill, subagents and evals do not.
 
 ## Users and stakeholders
 
@@ -49,11 +49,17 @@ Jupyter lives in `.venv` (create with `python3 -m venv .venv`):
 ```
 
 ```bash
-python3 -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 ```bash
-python3 -m pytest -q tests/test_baseline.py::test_sample_file_findings
+.venv/bin/python -m pytest -q tests/test_baseline.py::test_sample_file_findings
+```
+
+Build the tools' database (`data/sparkov.duckdb`):
+
+```bash
+.venv/bin/python src/build_database.py
 ```
 
 Data check on any CSV (writes Markdown and JSON to `reports/`; about 2 minutes on the training file):
@@ -74,5 +80,6 @@ No linter or build step is configured.
 
 - `src/baseline_profile.py` is a **data quality check**, despite its name. It is not one of the fraud baselines (rules and logistic regression). It reads every cell as text, and `tests/test_baseline.py` pins its exact findings on `samples/orders_sample.csv`.
 - `exercises/common.py` is the only Sparkov loader so far. It drops personal columns, replaces `cc_num` with `card_id`, strips the merchant prefix and sorts by time. It can copy the frame into an in-memory SQLite table `tx`. Reuse these rules in any new loader.
-- Planned, per the brief: DuckDB behind a read-only MCP server with four query tools (customer history, transaction velocity, merchant risk, context check); a `fraud-investigation` skill; investigator, skeptic and verifier subagents; scoring in Opik.
+- `src/build_database.py` copies both CSVs into DuckDB **without** the label or personal columns; its `card_id` differs from the one in the exercises. Tool logic lives in `src/card_history.py` (returns its SQL with the results); `src/mcp_server.py` only exposes it, opening the database read-only.
+- Planned, per the brief: three more tools (transaction velocity, merchant risk, context check). Merchant risk needs past fraud labels, which this database does not hold. Also planned: a `fraud-investigation` skill; investigator, skeptic and verifier subagents; scoring in Opik.
 - `data/` and `reports/` are not committed.

@@ -25,12 +25,12 @@ Rules and a simple model can score a transaction without an agent. The agent has
 |---|---|---|---|
 | Transactions with fraud labels | Sparkov simulated credit card transactions, 2019-2020 ([Kaggle `kartik2112/fraud-detection`](https://www.kaggle.com/datasets/kartik2112/fraud-detection)) | CSV | Yes, in `data/`. Train: 1,296,675 rows, 0.579% fraud, 2019-01-01 to 2020-06-21. Test: 555,719 rows, 0.386% fraud, 2020-06-21 to 2020-12-31. 23 columns. Listed as CC0 |
 | Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | Not yet built |
-| Query tools | SQL I write, run on DuckDB (to be installed) and served through an MCP server | SQL, MCP | SQL and Python yes; DuckDB not installed |
-| Baselines | Fixed rules and logistic regression | Python | pandas installed; model library to be checked |
-| Model | Claude, through Claude Code and an LLM API key | API | Used in earlier projects; confirm the key works |
-| Tracing and evals | Opik | SDK or MCP server | SDK installed; confirm setup for this project |
-| Dashboard | Tableau Public | CSV exports | Account and installation to be confirmed |
-| Code | GitHub | Repository | Local Git only; no GitHub repository yet |
+| Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with the first tool, `get_card_history` |
+| Baselines | Fixed rules and logistic regression | Python | A first rule exists in the exploration notebook. scikit-learn not installed yet |
+| Model | Claude, through Claude Code and an LLM API key | API | API key accepted on 2026-12-04 (model list request); credit balance not checked |
+| Tracing and evals | Opik | SDK or MCP server | Account reachable through the Opik connector (2026-12-04). SDK 2.4.7 installed and configured in the project environment; no traces logged yet |
+| Dashboard | Tableau Public | CSV exports | Tableau not found in Applications; Tableau Public account to be confirmed |
+| Code | GitHub | Repository | Yes: [Yellow-sparkle/fraud-alert-investigator](https://github.com/Yellow-sparkle/fraud-alert-investigator) |
 
 ### Query tools
 
@@ -107,6 +107,12 @@ These targets are starting points, to revisit after the first runs. The same ale
 | Session 4 | **5 test cases** (below), the scored sample in Opik, and a **cost and latency check** | A results table against the targets in section 5 | 2 |
 | Session 4 | Tableau dashboard from exported CSV files | Both views are built | 3 |
 | Stretch | Fifth tool: similar past cases | Results compared with and without it | Extra time only |
+
+### Progress in Session 1 (2026-12-04)
+
+- Done: project setup, data check script, Sparkov loaded and checked, five exploration exercises, case synthesis ([projects/synthesis.md](projects/synthesis.md)).
+- First rule, chosen on the training data: flag if (amount more than 3 times the card's earlier average **and** made 22:00-03:59) **or** (amount over 250 **and** category `shopping_net`, `misc_net` or `grocery_pos`). Precision 22.351%, recall 71.09% (5,336 of 7,506 frauds). Its score on the test alerts may be lower.
+- Open: logistic regression baseline; rules and model scored on the same alerts.
 
 ### The 5 test cases
 
