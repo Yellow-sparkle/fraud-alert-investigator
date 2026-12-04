@@ -46,6 +46,8 @@ Build the database once (needs both Sparkov CSV files in `data/`). It leaves out
 
 `.mcp.json` registers the `fraud-data` server for Claude Code. Its first tool, `get_card_history`, returns a card's earlier activity for one transaction, with the SQL behind it.
 
+In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
+
 ## Test
 
 ```bash

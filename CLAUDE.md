@@ -8,7 +8,7 @@ Fraud Alert Investigator: an agent that investigates a suspicious card transacti
 
 **Live system:** a read-only DuckDB database over Sparkov, served through MCP (`fraud-data`, registered in `.mcp.json`).
 
-Current state: the data check script, exploration exercises, a first fraud rule (in the notebook) and one query tool (`get_card_history`) exist. The logistic regression baseline, the other three tools, the skill, subagents and evals do not.
+Current state: the data check script, exploration exercises, a first fraud rule (in the notebook) one query tool (`get_card_history`) and the `fraud-investigation` skill (`.claude/skills/`, which holds the decision rubric and case note template) exist. The logistic regression baseline, the other three tools, subagents and evals do not.
 
 ## Users and stakeholders
 
