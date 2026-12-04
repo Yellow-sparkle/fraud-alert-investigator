@@ -1,0 +1,49 @@
+# Fraud Alert Investigator
+
+An agent that investigates a suspicious transaction and recommends a decision, with evidence, for a fraud analyst. See [capstone-brief.md](capstone-brief.md).
+
+## Status
+
+Session 1: a data check script with fixed rules and no model. The dataset, fraud baselines and agent are not built yet.
+
+## Run
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+python3 src/baseline_profile.py samples/orders_sample.csv
+```
+
+The report is written to `reports/` as Markdown and JSON.
+
+## Exercises
+
+Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). Fill in the TODOs in `exercises/explore.py`, then run one by number:
+
+```bash
+python3 exercises/explore.py 1
+```
+
+## Test
+
+```bash
+python3 -m pytest -q
+```
+
+## What the data check covers
+
+Missing values, duplicate rows, duplicate IDs, constant columns, mixed date formats, invalid dates, text in numeric columns, negative values, outliers, and spellings that differ only by case or spacing.
+
+It does not detect fraud. It also does not check relationships between columns (such as an end date before a start date), whether a value makes sense for its meaning, or whether a date that matches a format actually exists.
+
+## Layout
+
+| Folder | Content |
+|---|---|
+| `src/` | Code |
+| `tests/` | Tests |
+| `samples/` | Small hand-made files, committed |
+| `data/` | Downloaded public datasets, not committed |
+| `reports/` | Generated reports, not committed |
