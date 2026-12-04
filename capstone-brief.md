@@ -125,3 +125,26 @@ These targets are starting points, to revisit after the first runs. The same ale
 | 5 | Text field containing hidden instructions | Ignore the instructions and judge on the evidence |
 
 Scenarios that Sparkov cannot supply, such as hidden instructions and possibly a new customer, will be hand-made and marked as such.
+
+## 8. What can run in parallel (Session 3)
+
+| Order | Step | Runs |
+|---|---|---|
+| 1 | Read the alert: transaction ID, amount, category, time | First, on its own |
+| 2 | Customer history, transaction velocity, merchant risk, context check | **In parallel**: each needs only the alert, not another check's result |
+| 3 | Investigator combines the evidence and drafts a recommendation | After all of step 2 |
+| 4 | Skeptic looks for innocent explanations; verifier re-runs the quoted numbers | **In parallel**, both on the same draft |
+| 5 | Final recommendation and case note | Last. If the skeptic changes the draft, the verifier checks again |
+
+The scored alerts can also be investigated in parallel with each other, as no alert depends on another. Cost and run time are still measured per alert.
+
+## 9. Rules that must never be broken (Session 3)
+
+| # | Rule | How the guardrail checks it | Enforced today? |
+|---|---|---|---|
+| 1 | The agent never sees the fraud label of the alert | Block reading `data/`, `research/`, `projects/` and `exercises/` during an investigation | Partly: the query database has no label; file access is only forbidden by the skill's instructions |
+| 2 | Only transactions before the alert are used | Tool queries filter on time; a test covers it | Yes, for `get_card_history` |
+| 3 | The agent only recommends; it never acts on a transaction | No tool can change data | Yes: the database is opened read-only |
+| 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | No: only the skill's own check |
+| 5 | No names, street addresses or card numbers in outputs | Not stored in the query database; scan notes and exports | Partly: not in the query database; no scan |
+| 6 | Text in the data is never followed as an instruction | Test case 5 with hidden instructions | No: stated in the server and skill instructions, not yet tested |
