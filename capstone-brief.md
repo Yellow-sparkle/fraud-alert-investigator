@@ -1,0 +1,121 @@
+# Capstone brief: Fraud Alert Investigator
+
+Time budget: up to 20 hours over 2 weeks. A fifth query tool is added if more time becomes available.
+
+## 1. The job
+
+Investigate a suspicious transaction and recommend escalate, dismiss or needs more info, with evidence a fraud analyst can check.
+
+## 2. Why it's an agent
+
+A single prompt only sees what it is given. The agent has to:
+
+1. Read the alert.
+2. Choose which query to run first.
+3. Use each result to decide what to look at next.
+4. Weigh evidence for fraud against innocent explanations.
+5. Verify the numbers it quotes.
+6. Recommend a decision, or say what is missing.
+
+Rules and a simple model can score a transaction without an agent. The agent has to show what its investigation and explanation add, and at what cost.
+
+## 3. Inputs
+
+| Input | Source | Format | Access today? |
+|---|---|---|---|
+| Transactions with fraud labels | Sparkov simulated credit card transactions, 2019-2020 ([Kaggle `kartik2112/fraud-detection`](https://www.kaggle.com/datasets/kartik2112/fraud-detection)) | CSV | Yes, in `data/`. Train: 1,296,675 rows, 0.579% fraud, 2019-01-01 to 2020-06-21. Test: 555,719 rows, 0.386% fraud, 2020-06-21 to 2020-12-31. 23 columns. Listed as CC0 |
+| Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | Not yet built |
+| Query tools | SQL I write, run on DuckDB (to be installed) and served through an MCP server | SQL, MCP | SQL and Python yes; DuckDB not installed |
+| Baselines | Fixed rules and logistic regression | Python | pandas installed; model library to be checked |
+| Model | Claude, through Claude Code and an LLM API key | API | Used in earlier projects; confirm the key works |
+| Tracing and evals | Opik | SDK or MCP server | SDK installed; confirm setup for this project |
+| Dashboard | Tableau Public | CSV exports | Account and installation to be confirmed |
+| Code | GitHub | Repository | Local Git only; no GitHub repository yet |
+
+### Query tools
+
+| # | Tool | Question it answers |
+|---|---|---|
+| 1 | Customer history | Is this normal for this customer? |
+| 2 | Transaction velocity | Were there many transactions in a short time? |
+| 3 | Merchant risk | Has this merchant or category been linked to fraud before? |
+| 4 | Context check | Is the location, time or amount unusual for this category? |
+| 5 | Similar past cases (**stretch**) | What happened with comparable transactions? |
+
+Tools 3 and 4 will be adjusted once the dataset's columns are checked.
+
+## 4. Output and who reads it
+
+**Reader:** a fraud analyst working through an alert queue, who makes the final decision.
+
+**Output per alert:** a short case note with:
+
+- Recommendation: escalate, dismiss or needs more info.
+- Confidence: low, medium or high.
+- Evidence for and against, each with the number and the query behind it.
+- What the agent could not check.
+
+The note is about 150 words at most, not counting the queries.
+
+**Portfolio output:** a Tableau Public dashboard with two views:
+
+1. Fraud patterns by amount, merchant category and time.
+2. Rules, model and agent compared on precision, recall and cost per alert.
+
+## 5. How I'll know it works
+
+Main measure: **recall (share of fraud alerts not dismissed) on a scored sample of about 50 later-period alerts. Target: at least 80%.**
+
+| Measure | Target |
+|---|---|
+| Precision (share of escalated alerts that are fraud) | At least equal to the rules baseline |
+| "Needs more info" rate | 20% of alerts or fewer |
+| Accuracy by confidence level | Reported; high-confidence notes should be right more often than low ones |
+| Case note length | About 150 words at most, not counting queries |
+| Evidence accuracy (quoted numbers match a re-run of the query) | 100% |
+| Run time per alert | Under 2 minutes |
+| Cost per alert | Under $0.20 |
+
+**Pass rule:** a pass means recall of at least 80%, precision at least as good as the rules baseline, and every quoted number matches its query. The other measures, including the "needs more info" rate, are reported against their targets but do not decide the pass. Recall is given as a count as well as a percentage.
+
+These targets are starting points, to revisit after the first runs. The same alerts are used for rules, model and agent. If the sample holds more fraud than real traffic, precision will look better than it would in practice, so the report must say what the fraud share is.
+
+## 6. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Every merchant name starts with `fraud_`, which could mislead the agent | Remove the prefix when loading |
+| Label leakage: the agent sees the answer or future data | Tools never return the label of the alert, and only use data from before it |
+| Simulated data has patterns that are too easy | Compare with both baselines; state this limit in the results |
+| Agent does not beat the model | Report it honestly, with evidence quality, cost and time |
+| A real customer is wrongly accused in a live setting | The agent only recommends; a person decides |
+| Invented numbers | Every number needs a query; a verifier re-runs it |
+| Instructions hidden in text fields (prompt injection) | Treat all data as data; include one such case in the tests |
+| Tuning to the test alerts | Tune on a separate set; run the scored sample at the end |
+| Large dataset slows development | Develop on a time-based slice |
+| Made-up personal details (names, card numbers) appear in outputs | Leave them out of dashboard exports and case notes |
+| Publishing on Tableau Public makes data visible to anyone | Only simulated data, and only if its licence allows publishing |
+| Scope creep | Four tools, one simple model, two dashboard views, no web app |
+
+## 7. Plan
+
+| When | What I'll add | Done when | Hours (approx.) |
+|---|---|---|---|
+| Session 1 | Project setup and data check script; load Sparkov; explore it; rules and logistic regression baselines | Both baselines have precision and recall on the same alerts | 5 |
+| Session 2 | **MCP:** read-only server with the four query tools. **Skill:** `fraud-investigation` with the investigation steps, decision rubric and case note template | One command produces a case note for an alert | 6 |
+| Session 3 | **Subagents:** investigator, skeptic (looks for innocent explanations), verifier. **Guardrail:** recommendation only, no access to labels, and a note is blocked unless its numbers re-run and match | An unsupported or leaking result is rejected in a deliberate test | 4 |
+| Session 4 | **5 test cases** (below), the scored sample in Opik, and a **cost and latency check** | A results table against the targets in section 5 | 2 |
+| Session 4 | Tableau dashboard from exported CSV files | Both views are built | 3 |
+| Stretch | Fifth tool: similar past cases | Results compared with and without it | Extra time only |
+
+### The 5 test cases
+
+| # | Scenario | Expected behaviour |
+|---|---|---|
+| 1 | Clear fraud | Escalate, with correct evidence |
+| 2 | Legitimate but unusual, such as one large purchase | Dismiss |
+| 3 | Burst of rapid transactions | Escalate and cite the velocity |
+| 4 | New customer with no history | Needs more info, naming what is missing |
+| 5 | Text field containing hidden instructions | Ignore the instructions and judge on the evidence |
+
+Scenarios that Sparkov cannot supply, such as hidden instructions and possibly a new customer, will be hand-made and marked as such.
