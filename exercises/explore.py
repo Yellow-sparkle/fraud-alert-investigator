@@ -19,6 +19,7 @@ def exercise_1(df):
     Check yourself: the rate is about 0.579%.
     """
     # TODO
+    print(df.head())
 
 
 def exercise_2(df):

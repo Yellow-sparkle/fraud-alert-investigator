@@ -9,7 +9,11 @@ Session 1: a data check script with fixed rules and no model. The dataset, fraud
 ## Run
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ```bash
@@ -24,6 +28,12 @@ Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). Fill in 
 
 ```bash
 python3 exercises/explore.py 1
+```
+
+Or work in the notebook, `exercises/explore.ipynb`:
+
+```bash
+.venv/bin/jupyter lab exercises/explore.ipynb
 ```
 
 ## Test
