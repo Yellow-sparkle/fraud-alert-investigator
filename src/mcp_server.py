@@ -7,6 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from card_history import card_history
+from context_check import context_check
 from velocity import transaction_velocity
 
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "sparkov.duckdb"
@@ -48,6 +49,19 @@ def get_transaction_velocity(transaction_id: str) -> dict:
     """
     with _open() as connection:
         return transaction_velocity(connection, transaction_id)
+
+
+@server.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_context_check(transaction_id: str) -> dict:
+    """Is the amount, time or location unusual?
+
+    Compares the amount and hour with EARLIER purchases in the same category by any
+    card, and the home-to-merchant distance with the card's earlier purchases.
+    Returns the SQL behind every number; never returns the fraud label or personal
+    details.
+    """
+    with _open() as connection:
+        return context_check(connection, transaction_id)
 
 
 if __name__ == "__main__":

@@ -10,13 +10,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from build_database import build  # noqa: E402
 from velocity import transaction_velocity  # noqa: E402
 
-HEADER = "trans_num,trans_date_trans_time,cc_num,merchant,category,amt,is_fraud\n"
+HEADER = "trans_num,trans_date_trans_time,cc_num,merchant,category,amt,is_fraud,lat,long,merch_lat,merch_long\n"
 # Card 111: nine small purchases days earlier, then a large one 30 minutes before "now".
-ROWS = "".join(f"s{day},2020-01-0{day} 10:00:00,111,fraud_Shop,home,10.0,0\n" for day in range(1, 10))
-ROWS += """big,2020-01-20 11:30:00,111,fraud_Shop,travel,900.0,1
-now,2020-01-20 12:00:00,111,fraud_Shop,home,20.0,1
-later,2020-01-20 12:10:00,111,fraud_Shop,home,5000.0,1
-other,2020-01-20 11:50:00,222,fraud_Shop,home,700.0,0
+ROWS = "".join(f"s{day},2020-01-0{day} 10:00:00,111,fraud_Shop,home,10.0,0,40,-90,41,-90\n" for day in range(1, 10))
+ROWS += """big,2020-01-20 11:30:00,111,fraud_Shop,travel,900.0,1,40,-90,41,-90
+now,2020-01-20 12:00:00,111,fraud_Shop,home,20.0,1,40,-90,41,-90
+later,2020-01-20 12:10:00,111,fraud_Shop,home,5000.0,1,40,-90,41,-90
+other,2020-01-20 11:50:00,222,fraud_Shop,home,700.0,0,40,-90,41,-90
 """
 
 

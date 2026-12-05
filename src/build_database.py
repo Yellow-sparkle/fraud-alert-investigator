@@ -21,7 +21,14 @@ SELECT trans_num                                    AS transaction_id,
        DENSE_RANK() OVER (ORDER BY cc_num)          AS card_id,
        regexp_replace(merchant, '^fraud_', '')      AS merchant,
        category,
-       amt
+       amt,
+       -- Distance from the cardholder's home to the merchant. Only the distance is
+       -- kept, so no home coordinates end up in the database.
+       ROUND(2 * 6371 * asin(sqrt(
+           pow(sin(radians(merch_lat - lat) / 2), 2)
+           + cos(radians(lat)) * cos(radians(merch_lat))
+             * pow(sin(radians(merch_long - "long") / 2), 2)
+       )), 1)                                       AS distance_km
 FROM read_csv_auto(?, union_by_name = true)
 ORDER BY card_id, time
 """

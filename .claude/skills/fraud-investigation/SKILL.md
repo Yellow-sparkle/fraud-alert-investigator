@@ -16,7 +16,7 @@ Input: one transaction ID: `$ARGUMENTS`. If none was given, ask for it.
 
 ## Steps
 
-1. Call `get_card_history` (with `recent` set to 50) and `get_transaction_velocity` for the transaction ID. Neither needs the other's result, so call them together.
+1. Call `get_card_history` (with `recent` set to 50), `get_transaction_velocity` and `get_context_check` for the transaction ID. None needs another's result, so call them together.
 2. If the card has fewer than 10 earlier transactions, recommend **needs more info** and go to step 5.
 3. Check each signal:
 
@@ -27,6 +27,8 @@ Input: one transaction ID: `$ARGUMENTS`. If none was given, ask for it.
 | S3 Recent spree | velocity `count_24h_above_5x_average` is 2 or more |
 
 4. Look for evidence against: an earlier purchase in this category at least as large as this one, a night share that makes this hour normal for the card, an amount close to the card's usual, recent activity within what is typical for the card (`count_24h` against `typical_count_24h`). A high count alone is not a signal.
+
+   From the context check, quote how the amount compares with its category (`amount_to_category_median`, `pct_at_least_this_amount`) on whichever side it supports. It is not a signal and does not change the decision table. Do not use distance as evidence on either side: in this data it does not separate fraud from legitimate purchases.
 5. Decide:
 
 | Situation | Recommendation | Confidence |
@@ -52,12 +54,12 @@ Write it to `reports/case-notes/<transaction_id>.md` and show it in the reply. T
 **Confidence:** low | medium | high
 
 **Evidence for fraud**
-- <fact with its number> [Q1, Q2, Q3 or Q4]
+- <fact with its number> [Q1, Q2, Q3, Q4 or Q5]
 
 **Evidence against**
-- <fact with its number> [Q1, Q2, Q3 or Q4]
+- <fact with its number> [Q1, Q2, Q3, Q4 or Q5]
 
-**Could not check:** merchant risk, location, and whether the cardholder made the purchase.
+**Could not check:** merchant risk, and whether the cardholder made the purchase.
 
 ## Queries
 
@@ -70,6 +72,8 @@ Q2 (recent purchases): <the recent_earlier SQL from the tool result>
 Q3 (velocity windows): <the windows SQL from the velocity result>
 
 Q4 (typical activity): <the typical SQL from the velocity result>
+
+Q5 (category comparison): <the category_context SQL from the context check result>
 ```
 
 Each fact and each number goes on one side only:

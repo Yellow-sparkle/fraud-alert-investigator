@@ -10,12 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from build_database import build  # noqa: E402
 from card_history import card_history  # noqa: E402
 
-HEADER = "trans_num,trans_date_trans_time,cc_num,merchant,category,amt,is_fraud,first\n"
-ROWS = """a,2020-01-01 10:00:00,111,fraud_Shop A,home,10.0,0,Ana
-b,2020-01-02 23:00:00,111,fraud_Shop B,home,30.0,0,Ana
-c,2020-01-03 12:00:00,111,fraud_Shop C,travel,100.0,1,Ana
-d,2020-01-04 12:00:00,111,fraud_Shop D,travel,5000.0,1,Ana
-e,2020-01-02 09:00:00,222,fraud_Shop E,home,999.0,0,Ben
+HEADER = "trans_num,trans_date_trans_time,cc_num,merchant,category,amt,is_fraud,first,lat,long,merch_lat,merch_long\n"
+ROWS = """a,2020-01-01 10:00:00,111,fraud_Shop A,home,10.0,0,Ana,40,-90,40,-90
+b,2020-01-02 23:00:00,111,fraud_Shop B,home,30.0,0,Ana,40,-90,41,-90
+c,2020-01-03 12:00:00,111,fraud_Shop C,travel,100.0,1,Ana,40,-90,42,-90
+d,2020-01-04 12:00:00,111,fraud_Shop D,travel,5000.0,1,Ana,40,-90,40,-90
+e,2020-01-02 09:00:00,222,fraud_Shop E,home,999.0,0,Ben,30,-80,30,-80
 """
 
 
@@ -31,7 +31,8 @@ def connection(tmp_path):
 
 def test_label_and_personal_columns_are_not_stored(connection):
     columns = [row[0] for row in connection.execute("DESCRIBE tx").fetchall()]
-    assert columns == ["transaction_id", "time", "card_id", "merchant", "category", "amt"]
+    assert columns == ["transaction_id", "time", "card_id", "merchant", "category", "amt",
+                       "distance_km"]
 
 
 def test_only_earlier_transactions_of_the_same_card_are_used(connection):

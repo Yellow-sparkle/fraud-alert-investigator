@@ -4,7 +4,7 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 ## Status
 
-In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, two of four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
+In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, three of four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
 
 ## Run
 
@@ -52,7 +52,7 @@ Build the database once (needs both Sparkov CSV files in `data/`). It leaves out
 .venv/bin/python src/build_database.py
 ```
 
-`.mcp.json` registers the `fraud-data` server for Claude Code. It has two tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity) and `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were).
+`.mcp.json` registers the `fraud-data` server for Claude Code. It has three tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity), `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were) and `get_context_check` (the amount and hour compared with the category, and the distance from home).
 
 In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
 

@@ -25,7 +25,7 @@ Rules and a simple model can score a transaction without an agent. The agent has
 |---|---|---|---|
 | Transactions with fraud labels | Sparkov simulated credit card transactions, 2019-2020 ([Kaggle `kartik2112/fraud-detection`](https://www.kaggle.com/datasets/kartik2112/fraud-detection)) | CSV | Yes, in `data/`. Train: 1,296,675 rows, 0.579% fraud, 2019-01-01 to 2020-06-21. Test: 555,719 rows, 0.386% fraud, 2020-06-21 to 2020-12-31. 23 columns. Listed as CC0 |
 | Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | Not yet built |
-| Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with two tools, `get_card_history` and `get_transaction_velocity` |
+| Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with three tools, `get_card_history`, `get_transaction_velocity` and `get_context_check` |
 | Baselines | Fixed rules and logistic regression | Python | Rule E and a logistic regression in `src/fraud_baselines.py`, compared on the newer part of the training file. scikit-learn installed |
 | Model | Claude, through Claude Code and an LLM API key | API | API key accepted on 2026-12-04 (model list request); credit balance not checked |
 | Tracing and evals | Opik | SDK or MCP server | Account reachable through the Opik connector (2026-12-04). SDK 2.4.7 installed and configured in the project environment; no traces logged yet |
@@ -42,7 +42,7 @@ Rules and a simple model can score a transaction without an agent. The agent has
 | 4 | Context check | Is the location, time or amount unusual for this category? |
 | 5 | Similar past cases (**stretch**) | What happened with comparable transactions? |
 
-Tools 3 and 4 will be adjusted once the dataset's columns are checked.
+Tool 4 is built. On the training file, the amount compared with its category separates fraud well (median 7.85 times the category's median for fraud, 1.0 for legitimate), while distance from home does not (median 77.9 km against 78.2 km). Tool 3 still needs a source of past fraud labels.
 
 ## 4. Output and who reads it
 
@@ -152,7 +152,7 @@ The scored alerts can also be investigated in parallel with each other, as no al
 | # | Rule | How the guardrail checks it | Enforced today? |
 |---|---|---|---|
 | 1 | The agent never sees the fraud label of the alert | Block reading `data/`, `research/`, `projects/` and `exercises/` during an investigation | Partly: the query database has no label; file access is only forbidden by the skill's instructions |
-| 2 | Only transactions before the alert are used | Tool queries filter on time; tests cover it | Yes, for both tools built so far |
+| 2 | Only transactions before the alert are used | Tool queries filter on time; tests cover it | Yes, for all three tools built so far |
 | 3 | The agent only recommends; it never acts on a transaction | No tool can change data | Yes: the database is opened read-only |
 | 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | No: only the skill's own check |
 | 5 | No names, street addresses or card numbers in outputs | Not stored in the query database; scan notes and exports | Partly: not in the query database; no scan |

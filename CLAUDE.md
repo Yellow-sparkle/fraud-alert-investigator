@@ -8,7 +8,7 @@ Fraud Alert Investigator: an agent that investigates a suspicious card transacti
 
 **Live system:** a read-only DuckDB database over Sparkov, served through MCP (`fraud-data`, registered in `.mcp.json`).
 
-Current state: the data check script, exploration exercises, the two fraud baselines (rule E and logistic regression, `src/fraud_baselines.py`), two query tools (`get_card_history`, `get_transaction_velocity`) and the `fraud-investigation` skill (`.claude/skills/`, which holds the decision rubric and case note template) exist. The other two tools, subagents and evals do not.
+Current state: the data check script, exploration exercises, the two fraud baselines (rule E and logistic regression, `src/fraud_baselines.py`), three query tools (`get_card_history`, `get_transaction_velocity`, `get_context_check`) and the `fraud-investigation` skill (`.claude/skills/`, which holds the decision rubric and case note template) exist. The merchant risk tool, subagents and evals do not.
 
 ## Users and stakeholders
 
@@ -45,6 +45,6 @@ Run tests with `.venv/bin/python -m pytest -q`. For setup, the notebook, buildin
 - `src/baseline_profile.py` is a **data quality check**, despite its name. It is not one of the fraud baselines (rules and logistic regression). It reads every cell as text, and `tests/test_baseline.py` pins its exact findings on `samples/orders_sample.csv`.
 - `src/features.py` builds the model inputs from a Sparkov CSV, with history from earlier rows only; `src/fraud_baselines.py` trains and scores the baselines.
 - `exercises/common.py` is the loader for the exercises. It drops personal columns, replaces `cc_num` with `card_id`, strips the merchant prefix and sorts by time. It can copy the frame into an in-memory SQLite table `tx`. Reuse these rules in any new loader.
-- `src/build_database.py` copies both CSVs into DuckDB **without** the label or personal columns; its `card_id` differs from the one in the exercises. Tool logic lives in `src/card_history.py` and `src/velocity.py` (each returns its SQL with the results; velocity reuses the earlier-transactions SQL from card history); `src/mcp_server.py` only exposes it, opening the database read-only.
-- Planned, per the brief: two more tools (merchant risk, context check). Merchant risk needs past fraud labels, which this database does not hold. Also planned: investigator, skeptic and verifier subagents; scoring in Opik.
+- `src/build_database.py` copies both CSVs into DuckDB **without** the label or personal columns; its `card_id` differs from the one in the exercises. Tool logic lives in `src/card_history.py` and `src/velocity.py` (each returns its SQL with the results; velocity reuses the earlier-transactions SQL from card history; `src/context_check.py` compares with the category and the card's distances); `src/mcp_server.py` only exposes it, opening the database read-only.
+- Planned, per the brief: the merchant risk tool. It needs past fraud labels, and this database does not hold them. Also planned: investigator, skeptic and verifier subagents; scoring in Opik.
 - `data/` and `reports/` are not committed.
