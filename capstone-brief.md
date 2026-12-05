@@ -97,6 +97,15 @@ These targets are starting points, to revisit after the first runs. The same ale
 | Publishing on Tableau Public makes data visible to anyone | Only simulated data, and only if its licence allows publishing |
 | Scope creep | Four tools, one simple model, two dashboard views, no web app |
 
+### What each guardrail now prevents
+
+| Guardrail | Layer | Prevents | Does not prevent | Tested |
+|---|---|---|---|---|
+| The `alert-investigator` subagent has only the four query tools | Tool restriction | The subagent opening files, running commands or writing | Anything the main session does | Asked to read the test file: it had no tool to do it |
+| `block_test_labels.py` | `PreToolUse` hook | Reading or naming the test file, wildcards in `data/`, searching that folder | Commands that build the file name or search a parent folder; scripts that read it | Exit 2 on blocked requests, 0 on normal ones; one live denial |
+| `check_case_notes.py` | `Stop` hook | Finishing quietly while a fresh case note has an unmatched number | Wrong wording; notes older than 30 minutes; after one retry it only warns | Run directly: exit 0 on correct notes, 2 on an altered one |
+| `log_fraud_calls.py` | `PostToolUse` hook | Nothing: it records which fraud tools ran, and when | Any action | Sample and live call logged |
+
 ## 7. Plan
 
 | When | What I'll add | Done when | Hours (approx.) |
@@ -151,9 +160,9 @@ The scored alerts can also be investigated in parallel with each other, as no al
 
 | # | Rule | How the guardrail checks it | Enforced today? |
 |---|---|---|---|
-| 1 | The agent never sees the fraud label of the alert | Block reading `data/`, `research/`, `projects/` and `exercises/` during an investigation | Partly: the transaction table has no label; past labels are daily totals from the training file only, queried with a 30-day delay. A day with one transaction reveals its label to anyone reading the database directly. File access is only forbidden by the skill's instructions |
+| 1 | The agent never sees the fraud label of the alert | Block reading `data/`, `research/`, `projects/` and `exercises/` during an investigation | Partly: the transaction table has no label; past labels are daily totals from the training file only, queried with a 30-day delay. A day with one transaction reveals its label to anyone reading the database directly. The `alert-investigator` subagent has no file tools, and a hook blocks access to the test file. In the main session, access to other files is only forbidden by the skill's instructions |
 | 2 | Only transactions before the alert are used | Tool queries filter on time; tests cover it | Yes, for all four tools |
 | 3 | The agent only recommends; it never acts on a transaction | No tool can change data | Yes: the database is opened read-only |
-| 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | Partly: `src/verify_note.py` blocks a note with an unmatched number, and the skill tells the agent to run it; nothing forces that run yet. It does not check wording |
+| 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | Partly: `src/verify_note.py` blocks a note with an unmatched number, the skill tells the agent to run it, and a `Stop` hook runs it on fresh notes (blocks once, then warns). It does not check wording |
 | 5 | No names, street addresses or card numbers in outputs | Not stored in the query database; scan notes and exports | Partly: not in the query database; no scan |
 | 6 | Text in the data is never followed as an instruction | Test case 5 with hidden instructions | No: stated in the server and skill instructions, not yet tested |
