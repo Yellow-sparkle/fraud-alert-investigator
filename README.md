@@ -4,7 +4,7 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 ## Status
 
-In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, three of four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
+In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
 
 ## Run
 
@@ -46,13 +46,13 @@ Compares a fixed rule with a logistic regression on the newer part of the traini
 
 ## Query tools (MCP)
 
-Build the database once (needs both Sparkov CSV files in `data/`). It leaves out the fraud label and personal details:
+Build the database once (needs both Sparkov CSV files in `data/`). It leaves out personal details. Transactions carry no fraud label; past labels are kept only as daily totals from the training file:
 
 ```bash
 .venv/bin/python src/build_database.py
 ```
 
-`.mcp.json` registers the `fraud-data` server for Claude Code. It has three tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity), `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were) and `get_context_check` (the amount and hour compared with the category, and the distance from home).
+`.mcp.json` registers the `fraud-data` server for Claude Code. It has four tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity), `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were), `get_context_check` (the amount and hour compared with the category, and the distance from home) and `get_merchant_risk` (past fraud rates for the merchant and category, at least 30 days old).
 
 In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
 

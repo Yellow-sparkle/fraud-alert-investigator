@@ -1,7 +1,8 @@
 """Builds data/sparkov.duckdb for the agent's query tools.
 
-The fraud label and personal details are never copied into this database,
-so no tool can return them.
+Personal details are never copied. The transaction table has no fraud label.
+Past labels are kept only as daily totals per merchant and category, from the
+training file, for the merchant risk tool.
 
 Usage: .venv/bin/python src/build_database.py
 """
@@ -34,11 +35,28 @@ ORDER BY card_id, time
 """
 
 
-def build(sources=SOURCES, database=DATABASE):
+# Totals only: no transaction ids and no card ids. The test file is never used here.
+CREATE_HISTORY = """
+CREATE TABLE label_history AS
+SELECT CAST(trans_date_trans_time AS DATE)          AS day,
+       regexp_replace(merchant, '^fraud_', '')      AS merchant,
+       category,
+       COUNT(*)                                     AS transactions,
+       CAST(SUM(is_fraud) AS BIGINT)                AS frauds
+FROM read_csv_auto(?, union_by_name = true)
+GROUP BY ALL
+ORDER BY day, merchant, category
+"""
+
+
+def build(sources=SOURCES, database=DATABASE, label_sources=None):
+    """Build the database. Past labels come from the first source (the training file)."""
+    label_sources = label_sources or sources[:1]
     partial = database.with_name(database.name + ".partial")
     partial.unlink(missing_ok=True)
     with duckdb.connect(str(partial)) as connection:
         connection.execute(CREATE, [[str(path) for path in sources]])
+        connection.execute(CREATE_HISTORY, [[str(path) for path in label_sources]])
         rows = connection.execute("SELECT COUNT(*) FROM tx").fetchone()[0]
     partial.replace(database)
     return rows

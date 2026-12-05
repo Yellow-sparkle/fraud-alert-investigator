@@ -8,6 +8,7 @@ from mcp.types import ToolAnnotations
 
 from card_history import card_history
 from context_check import context_check
+from merchant_risk import merchant_risk
 from velocity import transaction_velocity
 
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "sparkov.duckdb"
@@ -49,6 +50,19 @@ def get_transaction_velocity(transaction_id: str) -> dict:
     """
     with _open() as connection:
         return transaction_velocity(connection, transaction_id)
+
+
+@server.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_merchant_risk(transaction_id: str) -> dict:
+    """Has this merchant or category been linked to fraud before?
+
+    Returns fraud counts and rates for the merchant, its category and all
+    transactions, using only days at least 30 days before this transaction, and the
+    SQL behind every number. Never returns the label of any single transaction asked
+    about, or personal details.
+    """
+    with _open() as connection:
+        return merchant_risk(connection, transaction_id)
 
 
 @server.tool(annotations=ToolAnnotations(read_only_hint=True))
