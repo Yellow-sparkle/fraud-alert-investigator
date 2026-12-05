@@ -38,48 +38,12 @@ Current state: the data check script, exploration exercises, a first fraud rule 
 
 ## Commands
 
-Jupyter lives in `.venv` (create with `python3 -m venv .venv`):
-
-```bash
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-```bash
-.venv/bin/jupyter lab exercises/explore.ipynb
-```
-
-```bash
-.venv/bin/python -m pytest -q
-```
-
-```bash
-.venv/bin/python -m pytest -q tests/test_baseline.py::test_sample_file_findings
-```
-
-Build the tools' database (`data/sparkov.duckdb`):
-
-```bash
-.venv/bin/python src/build_database.py
-```
-
-Data check on any CSV (writes Markdown and JSON to `reports/`; about 2 minutes on the training file):
-
-```bash
-python3 src/baseline_profile.py samples/orders_sample.csv
-```
-
-One exploration exercise (1-5):
-
-```bash
-python3 exercises/explore.py 1
-```
-
-No linter or build step is configured.
+Run tests with `.venv/bin/python -m pytest -q`. For setup, the notebook, building the database, the data check and the exercises, use the `run-project` skill.
 
 ## Architecture
 
 - `src/baseline_profile.py` is a **data quality check**, despite its name. It is not one of the fraud baselines (rules and logistic regression). It reads every cell as text, and `tests/test_baseline.py` pins its exact findings on `samples/orders_sample.csv`.
 - `exercises/common.py` is the only Sparkov loader so far. It drops personal columns, replaces `cc_num` with `card_id`, strips the merchant prefix and sorts by time. It can copy the frame into an in-memory SQLite table `tx`. Reuse these rules in any new loader.
 - `src/build_database.py` copies both CSVs into DuckDB **without** the label or personal columns; its `card_id` differs from the one in the exercises. Tool logic lives in `src/card_history.py` (returns its SQL with the results); `src/mcp_server.py` only exposes it, opening the database read-only.
-- Planned, per the brief: three more tools (transaction velocity, merchant risk, context check). Merchant risk needs past fraud labels, which this database does not hold. Also planned: a `fraud-investigation` skill; investigator, skeptic and verifier subagents; scoring in Opik.
+- Planned, per the brief: three more tools (transaction velocity, merchant risk, context check). Merchant risk needs past fraud labels, which this database does not hold. Also planned: investigator, skeptic and verifier subagents; scoring in Opik.
 - `data/` and `reports/` are not committed.
