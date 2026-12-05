@@ -16,7 +16,7 @@ Input: one transaction ID: `$ARGUMENTS`. If none was given, ask for it.
 
 ## Steps
 
-1. Call `get_card_history` with the transaction ID and `recent` set to 50.
+1. Call `get_card_history` (with `recent` set to 50) and `get_transaction_velocity` for the transaction ID. Neither needs the other's result, so call them together.
 2. If the card has fewer than 10 earlier transactions, recommend **needs more info** and go to step 5.
 3. Check each signal:
 
@@ -24,9 +24,9 @@ Input: one transaction ID: `$ARGUMENTS`. If none was given, ask for it.
 |---|---|
 | S1 Unusual at night | `amount_to_average` is above 3 **and** the time is 22:00-03:59 |
 | S2 Large in a risky category | amount is above 250 **and** category is `shopping_net`, `misc_net` or `grocery_pos` |
-| S3 Recent spree | at least 2 earlier purchases in the previous 24 hours are each above 5 times `average_amount` |
+| S3 Recent spree | velocity `count_24h_above_5x_average` is 2 or more |
 
-4. Look for evidence against: earlier purchases in this category of similar or larger size, a night share that makes this hour normal for the card, an amount close to the card's usual.
+4. Look for evidence against: earlier purchases in this category of similar or larger size, a night share that makes this hour normal for the card, an amount close to the card's usual, recent activity within what is typical for the card (`count_24h` against `typical_count_24h`). A high count alone is not a signal.
 5. Decide:
 
 | Situation | Recommendation | Confidence |
@@ -52,24 +52,28 @@ Write it to `reports/case-notes/<transaction_id>.md` and show it in the reply. T
 **Confidence:** low | medium | high
 
 **Evidence for fraud**
-- <fact with its number> [Q1 or Q2]
+- <fact with its number> [Q1, Q2, Q3 or Q4]
 
 **Evidence against**
-- <fact with its number> [Q1 or Q2]
+- <fact with its number> [Q1, Q2, Q3 or Q4]
 
 **Could not check:** merchant risk, location, and whether the cardholder made the purchase.
 
 ## Queries
 
-Parameters: <from the tool result>
+Parameters: <from the tool results>
 
 Q1 (summary): <the earlier_summary SQL from the tool result>
 
 Q2 (recent purchases): <the recent_earlier SQL from the tool result>
+
+Q3 (velocity windows): <the windows SQL from the velocity result>
+
+Q4 (typical activity): <the typical SQL from the velocity result>
 ```
 
 If a side has no evidence, write "None found".
 
 ## Before finishing
 
-Check every number in the note against the tool result. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.
+Check every number in the note against the tool results. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.

@@ -44,7 +44,7 @@ Build the database once (needs both Sparkov CSV files in `data/`). It leaves out
 .venv/bin/python src/build_database.py
 ```
 
-`.mcp.json` registers the `fraud-data` server for Claude Code. Its first tool, `get_card_history`, returns a card's earlier activity for one transaction, with the SQL behind it.
+`.mcp.json` registers the `fraud-data` server for Claude Code. It has two tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity) and `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were).
 
 In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
 

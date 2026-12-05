@@ -7,6 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from card_history import card_history
+from velocity import transaction_velocity
 
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "sparkov.duckdb"
 
@@ -19,6 +20,12 @@ server = MCPServer(
 )
 
 
+def _open():
+    if not DATABASE.exists():
+        raise ValueError("Database missing. Run: .venv/bin/python src/build_database.py")
+    return duckdb.connect(str(DATABASE), read_only=True)
+
+
 @server.tool(annotations=ToolAnnotations(read_only_hint=True))
 def get_card_history(transaction_id: str, recent: int = 15) -> dict:
     """Is this transaction normal for this card?
@@ -27,10 +34,20 @@ def get_card_history(transaction_id: str, recent: int = 15) -> dict:
     recent of them (up to 50), and the SQL behind every number. Never returns the
     fraud label or personal details.
     """
-    if not DATABASE.exists():
-        raise ValueError("Database missing. Run: .venv/bin/python src/build_database.py")
-    with duckdb.connect(str(DATABASE), read_only=True) as connection:
+    with _open() as connection:
         return card_history(connection, transaction_id, recent)
+
+
+@server.tool(annotations=ToolAnnotations(read_only_hint=True))
+def get_transaction_velocity(transaction_id: str) -> dict:
+    """Were there many or large transactions shortly before this one?
+
+    Returns counts and totals for the previous hour, 24 hours and 7 days, what is
+    typical for the card, each purchase of the previous 24 hours, and the SQL behind
+    every number. Uses only EARLIER transactions; never returns the fraud label.
+    """
+    with _open() as connection:
+        return transaction_velocity(connection, transaction_id)
 
 
 if __name__ == "__main__":
