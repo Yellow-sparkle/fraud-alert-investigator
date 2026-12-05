@@ -15,6 +15,7 @@ Run from the project root.
 | All tests | `.venv/bin/python -m pytest -q` |
 | One test | `.venv/bin/python -m pytest -q tests/test_baseline.py::test_sample_file_findings` |
 | Build `data/sparkov.duckdb` | `.venv/bin/python src/build_database.py` |
+| Compare the fraud baselines (rule E and logistic regression) | `.venv/bin/python src/fraud_baselines.py` |
 | Data check on a CSV (writes to `reports/`; about 2 minutes on the training file) | `python3 src/baseline_profile.py samples/orders_sample.csv` |
 | One exploration exercise (1-5) | `python3 exercises/explore.py 1` |
 

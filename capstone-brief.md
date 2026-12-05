@@ -26,7 +26,7 @@ Rules and a simple model can score a transaction without an agent. The agent has
 | Transactions with fraud labels | Sparkov simulated credit card transactions, 2019-2020 ([Kaggle `kartik2112/fraud-detection`](https://www.kaggle.com/datasets/kartik2112/fraud-detection)) | CSV | Yes, in `data/`. Train: 1,296,675 rows, 0.579% fraud, 2019-01-01 to 2020-06-21. Test: 555,719 rows, 0.386% fraud, 2020-06-21 to 2020-12-31. 23 columns. Listed as CC0 |
 | Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | Not yet built |
 | Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with two tools, `get_card_history` and `get_transaction_velocity` |
-| Baselines | Fixed rules and logistic regression | Python | A first rule exists in the exploration notebook. scikit-learn not installed yet |
+| Baselines | Fixed rules and logistic regression | Python | Rule E and a logistic regression in `src/fraud_baselines.py`, compared on the newer part of the training file. scikit-learn installed |
 | Model | Claude, through Claude Code and an LLM API key | API | API key accepted on 2026-12-04 (model list request); credit balance not checked |
 | Tracing and evals | Opik | SDK or MCP server | Account reachable through the Opik connector (2026-12-04). SDK 2.4.7 installed and configured in the project environment; no traces logged yet |
 | Dashboard | Tableau Public | CSV exports | Tableau not found in Applications; Tableau Public account to be confirmed |
@@ -112,7 +112,16 @@ These targets are starting points, to revisit after the first runs. The same ale
 
 - Done: project setup, data check script, Sparkov loaded and checked, five exploration exercises, case synthesis ([projects/synthesis.md](projects/synthesis.md)).
 - First rule, chosen on the training data: flag if (amount more than 3 times the card's earlier average **and** made 22:00-03:59) **or** (amount over 250 **and** category `shopping_net`, `misc_net` or `grocery_pos`). Precision 22.351%, recall 71.09% (5,336 of 7,506 frauds). Its score on the test alerts may be lower.
-- Open: logistic regression baseline; rules and model scored on the same alerts.
+- Done (2026-12-05): logistic regression baseline. It learned from rows before 2020-03-01; both baselines were scored on 271,832 later training rows (1,607 frauds, 0.591%).
+
+| Method | Flagged | Frauds caught (of 1,607) | Precision | Recall |
+|---|---|---|---|---|
+| Rule E | 4,841 | 1,152 | 23.80% | 71.69% |
+| Model, threshold set for rule E's share of flags | 4,923 | 1,060 | 21.53% | 65.96% |
+| Model, threshold set for 80% recall | 54,129 | 1,310 | 2.42% | 81.52% |
+
+- Limits: rule E was chosen on the whole training file, including the scored rows, which may favour it. One input (`earlier_count`) was removed after seeing the first result, because it grows with time.
+- Open: rules, model and agent scored on the same sampled alerts from `fraudTest.csv`.
 
 ### The 5 test cases
 

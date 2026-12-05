@@ -4,7 +4,7 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 ## Status
 
-In progress: data checked and explored, a first fraud rule drafted, and one of four query tools served over MCP. The model baseline and the agent are not built yet.
+In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, two of four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
 
 ## Run
 
@@ -34,6 +34,14 @@ Or work in the notebook, `exercises/explore.ipynb`:
 
 ```bash
 .venv/bin/jupyter lab exercises/explore.ipynb
+```
+
+## Fraud baselines
+
+Compares a fixed rule with a logistic regression on the newer part of the training file (needs `data/fraudTrain.csv`):
+
+```bash
+.venv/bin/python src/fraud_baselines.py
 ```
 
 ## Query tools (MCP)

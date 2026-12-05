@@ -41,8 +41,10 @@ ORDER BY time, transaction_id
 """
 
 # The columns the model may learn from. is_fraud is the answer, not an input.
+# earlier_count is left out: it keeps growing as time passes, so a model that
+# learns from it scores newer transactions differently just because they are newer.
 INPUTS = ["category", "amount", "amount_to_average", "is_night",
-          "earlier_count", "count_prior_24h"]
+          "count_prior_24h"]
 
 
 def build_features(csv_path):
