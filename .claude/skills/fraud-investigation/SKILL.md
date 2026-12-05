@@ -26,7 +26,7 @@ Input: one transaction ID: `$ARGUMENTS`. If none was given, ask for it.
 | S2 Large in a risky category | amount is above 250 **and** category is `shopping_net`, `misc_net` or `grocery_pos` |
 | S3 Recent spree | velocity `count_24h_above_5x_average` is 2 or more |
 
-4. Look for evidence against: earlier purchases in this category of similar or larger size, a night share that makes this hour normal for the card, an amount close to the card's usual, recent activity within what is typical for the card (`count_24h` against `typical_count_24h`). A high count alone is not a signal.
+4. Look for evidence against: an earlier purchase in this category at least as large as this one, a night share that makes this hour normal for the card, an amount close to the card's usual, recent activity within what is typical for the card (`count_24h` against `typical_count_24h`). A high count alone is not a signal.
 5. Decide:
 
 | Situation | Recommendation | Confidence |
@@ -72,8 +72,13 @@ Q3 (velocity windows): <the windows SQL from the velocity result>
 Q4 (typical activity): <the typical SQL from the velocity result>
 ```
 
+Each fact and each number goes on one side only:
+
+- If this amount is **above** an earlier largest purchase, that is evidence for fraud. Do not also list it against as "the card has paid large amounts before".
+- If an earlier purchase is **at least as large** as this one, that is evidence against.
+
 If a side has no evidence, write "None found".
 
 ## Before finishing
 
-Check every number in the note against the tool results. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.
+Check that no fact or number appears on both sides. Check every number in the note against the tool results. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.
