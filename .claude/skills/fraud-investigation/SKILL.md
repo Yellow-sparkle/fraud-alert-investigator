@@ -46,7 +46,7 @@ S1 and S2 come from a rule chosen on the training data; S3 from six hand-picked 
 
 ## Case note
 
-Write it to `reports/case-notes/<transaction_id>.md` and show it in the reply. The part above "Queries" is at most 150 words.
+Write it to `reports/case-notes/<transaction_id>.md`. Show it in the reply only after it passes the check below. The part above "Queries" is at most 150 words.
 
 ```markdown
 # Case note: <transaction_id>
@@ -90,3 +90,15 @@ If a side has no evidence, write "None found".
 ## Before finishing
 
 Check that no fact or number appears on both sides. Check every number in the note against the tool results. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.
+
+Then run the guardrail from the project root:
+
+```bash
+.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md
+```
+
+- **PASSED:** show the note.
+- **BLOCKED:** fix the listed lines using only the tool results, and run it again. If it is still blocked after two fixes, do not show the note or a recommendation; report the listed problems instead.
+- If the script cannot run, say so, and mark the note as not verified.
+
+Do not edit the script or reword a claim just to get past the check.

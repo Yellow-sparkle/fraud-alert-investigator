@@ -154,6 +154,6 @@ The scored alerts can also be investigated in parallel with each other, as no al
 | 1 | The agent never sees the fraud label of the alert | Block reading `data/`, `research/`, `projects/` and `exercises/` during an investigation | Partly: the transaction table has no label; past labels are daily totals from the training file only, queried with a 30-day delay. A day with one transaction reveals its label to anyone reading the database directly. File access is only forbidden by the skill's instructions |
 | 2 | Only transactions before the alert are used | Tool queries filter on time; tests cover it | Yes, for all four tools |
 | 3 | The agent only recommends; it never acts on a transaction | No tool can change data | Yes: the database is opened read-only |
-| 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | No: only the skill's own check |
+| 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | Partly: `src/verify_note.py` blocks a note with an unmatched number, and the skill tells the agent to run it; nothing forces that run yet. It does not check wording |
 | 5 | No names, street addresses or card numbers in outputs | Not stored in the query database; scan notes and exports | Partly: not in the query database; no scan |
 | 6 | Text in the data is never followed as an instruction | Test case 5 with hidden instructions | No: stated in the server and skill instructions, not yet tested |

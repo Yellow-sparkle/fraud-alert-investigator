@@ -56,6 +56,14 @@ Build the database once (needs both Sparkov CSV files in `data/`). It leaves out
 
 In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
 
+## Check a case note
+
+Re-runs the queries and blocks the note if a quoted number is not in the query it cites:
+
+```bash
+.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md
+```
+
 ## Test
 
 ```bash
