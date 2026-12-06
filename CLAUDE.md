@@ -8,7 +8,7 @@ Fraud Alert Investigator: an agent that investigates a suspicious card transacti
 
 **Live system:** a read-only DuckDB database over Sparkov, served through MCP (`fraud-data`, registered in `.mcp.json`).
 
-Current state: the data check script, exploration exercises, the two fraud baselines (rule E and logistic regression, `src/fraud_baselines.py`), four query tools (`get_card_history`, `get_transaction_velocity`, `get_merchant_risk`, `get_context_check`) and the `fraud-investigation` skill (`.claude/skills/`, which holds the decision rubric and case note template) exist. A note check (`src/verify_note.py`) re-runs the queries and blocks unmatched numbers. Subagents and evals do not.
+Current state: see the Plan and Progress sections of [capstone-brief.md](capstone-brief.md) and `git log --oneline`. Do not rely on memory of what exists.
 
 ## Users and stakeholders
 
