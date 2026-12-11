@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"mcp__fraud-data__get_card_history","input":{"transaction_id":"80a79aba4561dbcdfc60aaf3eb661c87"}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/Users/katezhukova/Documents/Maven/capstone/data/fraudTest.csv"}}]}}

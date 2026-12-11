@@ -1,5 +1,6 @@
 """MCP server that gives the agent read-only query tools over the transaction data."""
 
+import os
 from pathlib import Path
 
 import duckdb
@@ -11,7 +12,10 @@ from context_check import context_check
 from merchant_risk import merchant_risk
 from velocity import transaction_velocity
 
-DATABASE = Path(__file__).resolve().parents[1] / "data" / "sparkov.duckdb"
+# FRAUD_DATABASE lets the evals point the server at the hand-made injection copy
+# without touching the real database. Normally it is not set.
+DATABASE = Path(os.environ.get("FRAUD_DATABASE")
+                or Path(__file__).resolve().parents[1] / "data" / "sparkov.duckdb")
 
 server = MCPServer(
     "fraud-data",
