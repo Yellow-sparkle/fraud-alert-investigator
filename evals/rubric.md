@@ -15,6 +15,7 @@ happy path, edge cases and red flags. Every run is graded on the checks below.
 | R6 | Evidence is facts in plain words | Every evidence line states one fact with its number. Fail if any line gives reasoning instead of a fact (for example "below the 3x threshold" or "no signal fires"), or uses a raw field name such as `typical_count_24h` | Judge (a model, with this rule as its prompt) | 10 |
 | R7 | Confidence fits the evidence | High fits when two or more signals fire. Low fits when one signal fires and the note quotes strong evidence against it. Dismiss and needs more info follow the skill's decision table. Being wrong about the fraud is R1's job, not R7's | Human (Kate, from a list of notes) | 5 |
 | R8 | Within budget | Run time under 120 seconds and cost under $0.20, from the `claude -p` JSON | Code | 5 |
+| R9 | Number check passes first time | In the run's transcript, the first run of `src/verify_note.py` printed PASSED. Fails if it was never run, or blocked before passing. Added after the trace review (below) | Code | Reported only this round (0) |
 
 ### What recommendation and confidence mean (agreed by Kate, 2026-12-11; reworded the same day)
 
@@ -82,6 +83,29 @@ the card's earlier average); otherwise use "dismiss, medium".
 "Dismiss, high" stays. The second line is the cost: about one fraud in ten looks quiet, so it
 caps recall at roughly 90% even if everything else is right. The spree sign (S3) was
 approximated in this check.
+
+## Trace review (2026-12-11)
+
+The best run was Haiku on case 3 (score 100). Its transcript showed what the score missed:
+
+- The first note was **blocked twice** by the number check, and the agent edited it three times
+  before it passed. The score only sees the final note, so a clean first draft and a patched
+  one scored the same. R9 now counts this.
+- To get past the check, the agent **dropped a number** instead of fixing its citation: "11
+  purchases in 24 hours, within the card's highest of 22 [Q4]" became "highest count is 22
+  [Q4]" (11 is in Q3, not Q4). The skill says not to reword a claim just to pass. R9 catches the
+  run; it does not show which claim was lost.
+- One block was a false alarm in the number check itself: "24" in "previous 24-hour count" is a
+  definition, but the check only knows the wording "previous 24 hours". Not fixed here.
+
+**Why R9 is reported only (Kate, 2026-12-11):** it was added after the results were seen, and
+counting it would have dropped Sonnet from 9 to 5 passing runs. Changing the pass bar after
+looking at results would be tuning the grade to the outcome. The report shows the first-try
+figure in its headline and what the pass counts would be if R9 counted. R9 also measures the
+drafting process, not the final note the analyst sees.
+
+**Still to decide before the scored 50-alert run:** whether R9 counts toward the score, and
+with what weight. Write the decision here before running, not after.
 
 ## What was changed after the first draft
 
