@@ -39,6 +39,10 @@ def test_names_round_trip():
     assert run_evals.run_name("sonnet", "low") == "sonnet@low"
     assert run_evals.split_name("sonnet@low") == ("sonnet", "low")
     assert run_evals.split_name("sonnet") == ("sonnet", None)
+    assert run_evals.run_name("haiku", None, "skill2") == "haiku+skill2"
+    assert run_evals.run_name("sonnet", "low", "skill2") == "sonnet@low+skill2"
+    assert run_evals.split_name("sonnet@low+skill2") == ("sonnet", "low")
+    assert run_evals.split_name("haiku+skill2") == ("haiku", None)
 
 
 def test_an_effort_run_passes_the_plain_model_and_the_effort_flag(monkeypatch):

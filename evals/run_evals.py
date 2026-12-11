@@ -50,13 +50,16 @@ ALLOWED_TOOLS = ",".join([
 BUDGET_CAP_USD = "1.00"  # a safety stop per run, far above the $0.20 target
 
 
-def run_name(model, effort=None):
-    """Name of a run set: 'sonnet' by itself, or 'sonnet@low' for one effort level."""
-    return model if effort is None else f"{model}@{effort}"
+def run_name(model, effort=None, tag=None):
+    """Name of a run set: 'sonnet', 'sonnet@low' for one effort level, and '+tag' on the end
+    ('haiku+skill2') to keep a run after a change next to the earlier runs."""
+    name = model if effort is None else f"{model}@{effort}"
+    return name if tag is None else f"{name}+{tag}"
 
 
 def split_name(name):
-    """The reverse of run_name: 'sonnet@low' -> ('sonnet', 'low'); 'sonnet' -> ('sonnet', None)."""
+    """The reverse of run_name, without the tag: 'sonnet@low+x' -> ('sonnet', 'low')."""
+    name = name.partition("+")[0]
     model, _, effort = name.partition("@")
     return model, effort or None
 
@@ -150,6 +153,8 @@ def main():
     parser.add_argument("--models", nargs="+", required=True)
     parser.add_argument("--effort", nargs="*", choices=["low", "medium", "high", "xhigh", "max"],
                         help="effort levels to run each model at; default is claude's own default")
+    parser.add_argument("--tag", help="added to the run set name (haiku+skill2), so runs after a "
+                                      "change are kept next to the earlier ones")
     parser.add_argument("--cases", nargs="*", help="case ids; default is all")
     parser.add_argument("--force", action="store_true", help="re-run runs that already exist")
     arguments = parser.parse_args()
@@ -166,7 +171,7 @@ def main():
     done = {(r["model"], r["case"]) for r in saved}
 
     with duckdb.connect(str(DATABASE), read_only=True) as connection:
-        names = [run_name(model, effort)
+        names = [run_name(model, effort, arguments.tag)
                  for model in arguments.models for effort in (arguments.effort or [None])]
         for model in names:
             for case in cases:
