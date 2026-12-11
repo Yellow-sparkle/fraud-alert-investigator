@@ -124,6 +124,10 @@ def main():
                     grades.get(run["case"], "not graded")]
                    for run in sorted(runs, key=lambda r: (r["case"], r["model"])) if run["got"]]
     fits = sum(row[4] == "fits" for row in review_rows)
+    graded_rows = sum(row[4] != "not graded" for row in review_rows)
+    not_graded = len(review_rows) - graded_rows
+    not_graded_line = (f" {not_graded} more notes, from later run sets, are not graded yet."
+                       if not_graded else "")
     judge_cost = sum(r["judge_cost_usd"] for r in runs)
 
     text = f"""# Eval report: Fraud Alert Investigator
@@ -169,8 +173,8 @@ Runs that passed the check out of runs where it applied.
 
 ## R7: does the confidence fit the evidence? (graded by Kate)
 
-{fits} of {len(review_rows)} notes fit, graded against the R7 rule in the rubric
-(grades in `evals/r7_grades.json`). Not part of the score above. Case 11 fits although it is
+{fits} of {graded_rows} graded notes fit, graded against the R7 rule in the rubric
+(grades in `evals/r7_grades.json`).{not_graded_line} Not part of the score above. Case 11 fits although it is
 wrong: no warning sign fired, so "high" matches the evidence; missing the fraud is counted in
 R1. A training-data check supports "dismiss, high": 0.07% of the 1,056,879 training rows the
 skill rates that way are fraud, but they hold 9.8% of all training frauds (see the rubric).

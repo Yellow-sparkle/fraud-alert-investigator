@@ -3,8 +3,13 @@
 Usage:
   .venv/bin/python evals/run_evals.py --models haiku sonnet
   .venv/bin/python evals/run_evals.py --models haiku --cases case1-clear-fraud   # a few cases
+  .venv/bin/python evals/run_evals.py --models sonnet --effort low medium high   # effort levels
 
-Each run is saved in evals/runs/<model>/<case id>.* (answer JSON, note, transcript) and
+With --effort, each model and level is its own run set, named like sonnet@low, so the
+report and regrade.py treat it as one more row. Without --effort the run set is named after
+the model alone and claude uses its default effort, exactly as in the first two-model report.
+
+Each run is saved in evals/runs/<name>/<case id>.* (answer JSON, note, transcript) and
 summarised in evals/runs/results.json, so the report can be re-made, or the grading
 changed, without paying for new runs. A (model, case) already in results.json is skipped
 unless --force is given.
@@ -45,8 +50,20 @@ ALLOWED_TOOLS = ",".join([
 BUDGET_CAP_USD = "1.00"  # a safety stop per run, far above the $0.20 target
 
 
-def run_agent(model, case):
+def run_name(model, effort=None):
+    """Name of a run set: 'sonnet' by itself, or 'sonnet@low' for one effort level."""
+    return model if effort is None else f"{model}@{effort}"
+
+
+def split_name(name):
+    """The reverse of run_name: 'sonnet@low' -> ('sonnet', 'low'); 'sonnet' -> ('sonnet', None)."""
+    model, _, effort = name.partition("@")
+    return model, effort or None
+
+
+def run_agent(name, case):
     """Run one case. Returns the answer JSON (or an error record) and the wall time."""
+    model, effort = split_name(name)
     environment = os.environ.copy()
     environment.pop("CLAUDECODE", None)  # allow starting claude from inside a Claude Code session
     if case["database"] == "injection":
@@ -56,6 +73,8 @@ def run_agent(model, case):
     command = ["claude", "-p", PROMPT.format(id=case["transaction_id"]), "--model", model,
                "--output-format", "json", "--allowedTools", ALLOWED_TOOLS,
                "--max-budget-usd", BUDGET_CAP_USD]
+    if effort:
+        command += ["--effort", effort]
     started = time.time()
     done = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, text=True, timeout=900)
     wall = time.time() - started
@@ -116,7 +135,7 @@ def grade_saved(model, case, connection, judge=True, previous_r6=None):
 
     value, passed = score(results)
     return {
-        "model": model, "case": case["id"], "kind": case["kind"],
+        "model": model, "effort": split_name(model)[1], "case": case["id"], "kind": case["kind"],
         "expected": case["expected_recommendation"], "got": recommendation(note_text),
         "checks": {name: list(result) for name, result in sorted(results.items())},
         "score": value, "passed": passed,
@@ -129,6 +148,8 @@ def grade_saved(model, case, connection, judge=True, previous_r6=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", required=True)
+    parser.add_argument("--effort", nargs="*", choices=["low", "medium", "high", "xhigh", "max"],
+                        help="effort levels to run each model at; default is claude's own default")
     parser.add_argument("--cases", nargs="*", help="case ids; default is all")
     parser.add_argument("--force", action="store_true", help="re-run runs that already exist")
     arguments = parser.parse_args()
@@ -145,7 +166,9 @@ def main():
     done = {(r["model"], r["case"]) for r in saved}
 
     with duckdb.connect(str(DATABASE), read_only=True) as connection:
-        for model in arguments.models:
+        names = [run_name(model, effort)
+                 for model in arguments.models for effort in (arguments.effort or [None])]
+        for model in names:
             for case in cases:
                 if (model, case["id"]) in done and not arguments.force:
                     print(f"skip {model} {case['id']} (already run)")

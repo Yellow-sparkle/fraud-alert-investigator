@@ -116,7 +116,7 @@ Runs that passed the check out of runs where it applied.
 
 ## R7: does the confidence fit the evidence? (graded by Kate)
 
-19 of 19 notes fit, graded against the R7 rule in the rubric
+19 of 19 graded notes fit, graded against the R7 rule in the rubric
 (grades in `evals/r7_grades.json`). Not part of the score above. Case 11 fits although it is
 wrong: no warning sign fired, so "high" matches the evidence; missing the fraud is counted in
 R1. A training-data check supports "dismiss, high": 0.07% of the 1,056,879 training rows the
