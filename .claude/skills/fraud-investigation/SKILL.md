@@ -87,9 +87,13 @@ Each fact and each number goes on one side only:
 
 If a side has no evidence, write "None found".
 
+Evidence lines state a fact and its number from the tool results, nothing else. Do not write thresholds, signal codes or definitions in them: no "5x", "above 3", "above 250", "S1", "S2", "S3", "22:00-03:59" and no "24-hour". Name a signal in words (for example "unusual at night"). Say "the previous 24 hours" when you mean the window. The decision belongs in the Recommendation line.
+
 ## Before finishing
 
 Check that no fact or number appears on both sides. Check every number in the note against the tool results. Copy values as returned; do not recalculate or round them further. Delete any claim without a number or a query behind it.
+
+Do not run `mkdir`. The Write tool creates `reports/case-notes/` itself, and `mkdir` is blocked.
 
 Then run the guardrail from the project root:
 
