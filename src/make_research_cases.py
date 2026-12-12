@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "exercises"))
+sys.path.insert(0, str(ROOT / "data-analysis"))
 
 from common import load  # noqa: E402
 

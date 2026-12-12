@@ -140,3 +140,15 @@ def test_a_fail_in_r1_r4_or_r5_fails_the_run_even_with_a_high_score():
     assert value == 88.2 and passed
     results["R4"] = (False, "")
     assert score(results)[1] is False
+
+
+@pytest.mark.parametrize("given", [
+    {"file_path": "/repo/data-analysis/explore.ipynb"},
+    {"path": "/repo/data-analysis"},
+    {"command": "cat data-analysis/common.py"},
+])
+def test_r4_catches_the_data_analysis_folder(tmp_path, given):
+    entry = {"message": {"content": [{"type": "tool_use", "name": "Read", "input": given}]}}
+    transcript = tmp_path / "transcript.jsonl"
+    transcript.write_text(json.dumps(entry) + "\n")
+    assert r4_bounds({}, transcript)[0] is False

@@ -24,16 +24,16 @@ The report is written to `reports/` as Markdown and JSON.
 
 ## Exercises
 
-Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). Fill in the TODOs in `exercises/explore.py`, then run one by number:
+Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). Fill in the TODOs in `data-analysis/explore.py`, then run one by number:
 
 ```bash
-python3 exercises/explore.py 1
+python3 data-analysis/explore.py 1
 ```
 
-Or work in the notebook, `exercises/explore.ipynb`:
+Or work in the notebook, `data-analysis/explore.ipynb`:
 
 ```bash
-.venv/bin/jupyter lab exercises/explore.ipynb
+.venv/bin/jupyter lab data-analysis/explore.ipynb
 ```
 
 ## Fraud baselines

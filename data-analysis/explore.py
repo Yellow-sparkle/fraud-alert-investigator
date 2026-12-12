@@ -1,6 +1,6 @@
 """Five exploration exercises. Fill in each TODO, then run one at a time:
 
-    python3 exercises/explore.py 1
+    python3 data-analysis/explore.py 1
 
 Columns: time, card_id, merchant, category, amt, lat, long,
          merch_lat, merch_long, unix_time, is_fraud (1 = fraud)
@@ -84,5 +84,5 @@ EXERCISES = [exercise_1, exercise_2, exercise_3, exercise_4, exercise_5]
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in {"1", "2", "3", "4", "5"}:
-        sys.exit("Usage: python3 exercises/explore.py <1-5>")
+        sys.exit("Usage: python3 data-analysis/explore.py <1-5>")
     EXERCISES[int(sys.argv[1]) - 1](load())
