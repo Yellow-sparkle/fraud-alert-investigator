@@ -102,7 +102,8 @@ The 50-alert scored run used the main path only, without the two subagents.
 
 - **Pass rule: passed.** Recall is at least 80%, precision is at least that of the rules, and every quoted number matches its query (50 of 50 notes).
 - "Needs more info": 1 of 50.
-- Accuracy by confidence level: high 22 of 29, medium 5 of 9, low 4 of 11.
+- Accuracy by confidence level, escalations and dismissals together: high 22 of 29, medium 5 of 9, low 4 of 11.
+- Escalations that were fraud, by confidence level: high 13 of 17, medium 4 of 8, low 4 of 11.
 - A second run gave the same recommendation on all 50.
 - Every alert's result is in [evals/scored_results.csv](evals/scored_results.csv): its true label, the rules, the logistic regression, and the agent's recommendation and confidence.
 
@@ -219,6 +220,7 @@ It does not detect fraud. It also does not check relationships between columns (
 | `data-analysis/` | Exploration of the training data |
 | `evals/` | Test cases, rubric and scoring scripts |
 | `projects/` | Written reports |
+| `docs/` | Slides (PDF) |
 | `research/` | Six fraud cases studied early on |
 | `tests/` | Tests |
 | `samples/` | Small hand-made files, committed |

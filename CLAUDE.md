@@ -20,7 +20,7 @@ Current state: see the Plan and Progress sections of [brief.md](brief.md) and `g
 - **Case note** (per alert): the recommendation; a confidence level (low, medium or high); evidence for and against, each with its number and the query behind it; and what could not be checked. About 150 words at most, not counting the queries.
 - **Evals results:** rules, logistic regression and agent compared on the same alerts: precision, recall, "needs more info" rate, evidence accuracy, time and cost per alert. Also report accuracy by confidence level. State the fraud share of the sample, and give recall as a count as well as a percentage (such as 20 of 25).
 - **Pass rule:** a pass means recall of at least 80%, precision at least as good as the rules baseline, and every quoted number matches its query. Always report the "needs more info" rate beside it.
-- **Dashboard:** Tableau Public, fed by CSV exports: fraud patterns, and the evals comparison.
+- **Dashboard (planned, not built):** Tableau Public, fed by CSV exports: fraud patterns, and the evals comparison.
 
 ## Rules
 
