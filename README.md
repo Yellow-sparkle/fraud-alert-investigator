@@ -4,7 +4,7 @@ An agent for a fraud analyst working through a queue of card alerts. For one sus
 
 On 50 alerts it had never seen, it caught 21 of 25 frauds (84%). Simple rules and a logistic regression each caught 16. See [Results](#results).
 
-Scope, targets and plan: [brief.md](brief.md).
+Slides: [docs/fraud-alert-investigator.pdf](docs/fraud-alert-investigator.pdf). Scope, targets and plan: [brief.md](brief.md).
 
 ## Example case note
 

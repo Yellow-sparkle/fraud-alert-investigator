@@ -119,6 +119,12 @@ for level in ("high", "medium", "low"):
     part = decided[decided["conf"] == level]
     print(f"  {level:<7}{pct(int(part['right'].sum()), len(part))}")
 
+print("\nEscalations that were fraud, by confidence level:")
+escalated = sample[sample["agent"] == "escalate"]
+for level in ("high", "medium", "low"):
+    part = escalated[escalated["conf"] == level]
+    print(f"  {level:<7}{pct(int(part['is_fraud'].sum()), len(part))}")
+
 print("\nEscalations among the non-fraud, by how the alert was drawn:")
 clean = sample[sample["is_fraud"] == 0]
 print(pd.crosstab(clean["draw"], clean["agent"]))
