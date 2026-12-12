@@ -1,4 +1,4 @@
-"""Builds six research case files from the training data (Demo 2).
+"""Builds six research case files from the training data.
 
 4 fraud and 2 unusual-but-legitimate transactions, each on a different card,
 each with only that card's earlier transactions. Uses a fixed random seed.

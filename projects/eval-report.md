@@ -270,7 +270,7 @@ skill rates that way are fraud, but they hold 9.8% of all training frauds (see t
 - R6 is graded by a model. Its verdicts were not checked by a person.
 - Cases 1-4, 6, 7 and 9 are real transactions from the training file; cases 5 and 10 are
   hand-made. None of this is the scored sample from the test file, so these results say
-  nothing about recall or precision for the capstone targets.
+  nothing about recall or precision for the project's targets.
 - Case 11 is expected to fail: it is real fraud with no warning signs, and the rubric does not
   escalate it. It is a measured blind spot, not a bug in the checks.
 - Things changed after the first full run, listed so the numbers can be judged fairly:

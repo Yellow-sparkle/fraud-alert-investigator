@@ -1,4 +1,4 @@
-# Capstone brief: Fraud Alert Investigator
+# Fraud Alert Investigator: project brief
 
 Time budget: up to 20 hours over 2 weeks. A fifth query tool is added if more time becomes available.
 
@@ -56,11 +56,6 @@ Tool 4 is built. On the training file, the amount compared with its category sep
 - What the agent could not check.
 
 The note is about 150 words at most, not counting the queries.
-
-**Portfolio output:** a Tableau Public dashboard with two views:
-
-1. Fraud patterns by amount, merchant category and time.
-2. Rules, model and agent compared on precision, recall and cost per alert.
 
 ## 5. How I'll know it works
 

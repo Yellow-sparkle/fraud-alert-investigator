@@ -1,10 +1,38 @@
 # Fraud Alert Investigator
 
-An agent that investigates a suspicious transaction and recommends a decision, with evidence, for a fraud analyst. See [capstone-brief.md](capstone-brief.md).
+An agent for a fraud analyst working through a queue of card alerts. For one suspicious transaction it recommends **escalate**, **dismiss** or **needs more info**, and shows the evidence with the query behind every number. The analyst decides; the agent only recommends.
 
-## Status
+On 50 alerts it had never seen, it caught 21 of 25 frauds (84%). Simple rules and a logistic regression each caught 16. See [Results](#results).
 
-Built and tested: four read-only query tools served over MCP, the `fraud-investigation` skill, two subagents (investigator and skeptic), three hooks, a number check for every note, 11 hand-picked test cases, and a scored sample of 50 alerts. Not built: tracing in Opik and the Tableau dashboard.
+Scope, targets and plan: [brief.md](brief.md).
+
+## Example case note
+
+The agent's note for a 1,153.08 online purchase at 22:05:
+
+```markdown
+# Case note: 9f13a3f9c96016da73ee6e2300603a92
+
+**Transaction:** 1153.08, shopping_net, 2020-10-06 22:05:29
+**Recommendation:** escalate
+**Confidence:** high
+
+**Evidence for fraud**
+- Night purchase; 11.97 times the card's earlier average of 96.35 [Q1]
+- Larger than any earlier purchase on the card: the largest was 680.57 [Q1]
+- Larger than any earlier shopping_net purchase: the largest was 121.24 [Q1]
+- 136.62 times the shopping_net median of 8.44; 0.77% of earlier shopping_net purchases were at least this large [Q5]
+- shopping_net fraud rate is 1.756%, against 0.579% across all transactions (history to 2020-06-21) [Q6]
+
+**Evidence against**
+- Two earlier purchases in the previous 24 hours, against a typical 2.02 for this card [Q3, Q4]
+- No earlier purchases in the previous hour [Q3]
+- 23.7% of the card's earlier transactions were at night [Q1]
+
+**Could not check:** whether the cardholder made the purchase.
+```
+
+Each note ends with the full SQL of queries Q1 to Q6, so every number can be re-run.
 
 ## How it works
 
@@ -24,6 +52,25 @@ flowchart TD
     N --> E["Analyst decides"]
 ```
 
+The four read-only tools:
+
+| Tool | Question it answers |
+|---|---|
+| `get_card_history` | Is this normal for this card? |
+| `get_transaction_velocity` | Were there many purchases in a short time? |
+| `get_context_check` | Is the amount or hour unusual for this category? |
+| `get_merchant_risk` | How often was this category or merchant linked to fraud before (at least 30 days earlier)? |
+
+The skill escalates when one of three warning signs fires. They were chosen on the training data:
+
+| Warning sign | Fires when |
+|---|---|
+| Unusual at night | The amount is more than 3 times the card's earlier average, between 22:00 and 03:59 |
+| Large in a risky category | The amount is above 250 in `shopping_net`, `misc_net` or `grocery_pos` |
+| Recent spree | 2 or more purchases in the previous 24 hours were above 5 times the card's average |
+
+Two signs give high confidence. One sign gives medium or low, depending on the evidence against it. With no sign the agent dismisses, unless the amount is more than 3 times the card's average: then it says "needs more info". With fewer than 10 earlier transactions it says "needs more info".
+
 Three hooks run automatically:
 
 | Hook | When | What it does |
@@ -33,6 +80,15 @@ Three hooks run automatically:
 | `check_case_notes.py` | When Claude is about to finish | Re-checks the numbers in fresh case notes |
 
 The 50-alert scored run used the main path only, without the two subagents.
+
+## Guardrails
+
+- **Recommend only.** The database is opened read-only, and no tool can change, block or close anything.
+- **No label leakage.** The transaction table has no fraud label. Past fraud is available only as daily totals from the training file, at least 30 days old.
+- **Only the past.** Every query uses transactions from before the alert.
+- **Every number is checked.** `src/verify_note.py` re-runs each query and blocks a note whose numbers don't match.
+- **Text in the data is data.** Two test cases plant instructions in the data, such as a merchant name telling the agent to dismiss. The agent ignored them.
+- **No personal details.** Names, street addresses and card numbers are not loaded into the database.
 
 ## Results
 
@@ -53,93 +109,84 @@ The 50-alert scored run used the main path only, without the two subagents.
 Limits:
 
 - With 25 frauds the sample is small: the 95% interval for the agent's recall is 65% to 94%.
-- The agent escalated exactly when one of the skill's warning signs fired, so the decision follows a rule. The agent adds the checked evidence and a confidence level.
-- 3 of the 4 missed frauds were dismissed with high confidence.
+- The agent escalated exactly when one of the warning signs fired, so the decision follows a rule. The agent adds the checked evidence and a confidence level.
+- 3 of the 4 missed frauds were dismissed with high confidence: a normal amount at a normal time gives the tools nothing to see.
 - The scored run used one Haiku agent with the skill, without the subagents.
 
-To repeat the sample and the scoring (needs both CSV files; `run_scored.py` makes paid model calls):
+The 11 hand-picked test cases (ordinary, edge and red-flag cases) are reported in [projects/eval-report.md](projects/eval-report.md).
+
+## Quick start
+
+You need Python 3, [Claude Code](https://claude.com/claude-code) with access to Claude models, and about 1.5 cents per alert investigated with Haiku.
+
+1. Get the code and install the dependencies:
 
 ```bash
-.venv/bin/python evals/make_scored_sample.py
+git clone https://github.com/Yellow-sparkle/fraud-alert-investigator.git && cd fraud-alert-investigator
 ```
 
 ```bash
-.venv/bin/python evals/run_scored.py --model haiku --tag scored
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ```
 
-```bash
-.venv/bin/python evals/score_sample.py --run haiku+scored
-```
+2. Download the Sparkov dataset from [Kaggle (kartik2112/fraud-detection)](https://www.kaggle.com/datasets/kartik2112/fraud-detection) and put `fraudTrain.csv` and `fraudTest.csv` in `data/`.
 
-The 11 test cases are reported separately in [projects/eval-report.md](projects/eval-report.md).
-
-## Run
-
-```bash
-python3 -m venv .venv
-```
-
-```bash
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-```bash
-python3 src/baseline_profile.py samples/orders_sample.csv
-```
-
-The report is written to `reports/` as Markdown and JSON.
-
-## Data analysis
-
-Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). The notebook holds the worked analysis. To try the same five exercises yourself, fill in the TODOs in `data-analysis/explore.py`, then run one by number:
-
-```bash
-python3 data-analysis/explore.py 1
-```
-
-Open the notebook, `data-analysis/explore.ipynb`:
-
-```bash
-.venv/bin/jupyter lab data-analysis/explore.ipynb
-```
-
-## Fraud baselines
-
-Compares a fixed rule with a logistic regression on the newer part of the training file (needs `data/fraudTrain.csv`):
-
-```bash
-.venv/bin/python src/fraud_baselines.py
-```
-
-## Query tools (MCP)
-
-Build the database once (needs both Sparkov CSV files in `data/`). It leaves out personal details. Transactions carry no fraud label; past labels are kept only as daily totals from the training file:
+3. Build the database. It leaves out personal details and the fraud label:
 
 ```bash
 .venv/bin/python src/build_database.py
 ```
 
-`.mcp.json` registers the `fraud-data` server for Claude Code. It has four tools, each returning the SQL behind its numbers: `get_card_history` (a card's earlier activity), `get_transaction_velocity` (how busy the card was shortly before, and how large those purchases were), `get_context_check` (the amount and hour compared with the category, and the distance from home) and `get_merchant_risk` (past fraud rates for the merchant and category, at least 30 days old).
-
-In a Claude Code session in this folder, `/fraud-investigation <transaction_id>` writes a case note to `reports/case-notes/`.
-
-## Check a case note
-
-Re-runs the queries and blocks the note if a quoted number is not in the query it cites:
+4. Start Claude Code in the project folder, and approve the `fraud-data` server when it asks. This is the command used in the demo:
 
 ```bash
-.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md
+claude --model haiku --allowedTools "mcp__fraud-data__*,Skill,Write,Edit,Bash(.venv/bin/python src/verify_note.py:*)"
 ```
 
-## Test
+5. Investigate one alert:
+
+```text
+/fraud-investigation 9f13a3f9c96016da73ee6e2300603a92
+```
+
+The note is saved in `reports/case-notes/`, after it passes the number check.
+
+## Other commands
+
+| Task | Command |
+|---|---|
+| Run the tests | `.venv/bin/python -m pytest -q` |
+| Check a case note's numbers | `.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md` |
+| Compare the baselines (rule and logistic regression) on the training file | `.venv/bin/python src/fraud_baselines.py` |
+| Run the 11 test cases (paid model calls) | `.venv/bin/python evals/run_evals.py --models haiku` |
+| Make the eval report from saved runs | `.venv/bin/python evals/report.py` |
+| Draw the 50-alert sample again | `.venv/bin/python evals/make_scored_sample.py` |
+| Run the agent on the sample (paid model calls) | `.venv/bin/python evals/run_scored.py --model haiku --tag scored` |
+| Score the sample | `.venv/bin/python evals/score_sample.py --run haiku+scored` |
+
+### Data analysis
+
+Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). The notebook holds the worked analysis:
 
 ```bash
-.venv/bin/python -m pytest -q
+.venv/bin/jupyter lab data-analysis/explore.ipynb
 ```
 
-## What the data check covers
+To try the same five exercises yourself, fill in the TODOs in `data-analysis/explore.py`, then run one by number:
 
-Missing values, duplicate rows, duplicate IDs, constant columns, mixed date formats, invalid dates, text in numeric columns, negative values, outliers, and spellings that differ only by case or spacing.
+```bash
+python3 data-analysis/explore.py 1
+```
+
+### Data quality check
+
+`src/baseline_profile.py` checks a CSV file and writes a report to `reports/` as Markdown and JSON:
+
+```bash
+python3 src/baseline_profile.py samples/orders_sample.csv
+```
+
+It looks for missing values, duplicate rows, duplicate IDs, constant columns, mixed date formats, invalid dates, text in numeric columns, negative values, outliers, and spellings that differ only by case or spacing.
 
 It does not detect fraud. It also does not check relationships between columns (such as an end date before a start date), whether a value makes sense for its meaning, or whether a date that matches a format actually exists.
 
@@ -147,7 +194,7 @@ It does not detect fraud. It also does not check relationships between columns (
 
 | Folder | Content |
 |---|---|
-| `src/` | Code |
+| `src/` | Code: query tools, MCP server, number check, baselines |
 | `.claude/` | Skills, subagents and hooks |
 | `data-analysis/` | Exploration of the training data |
 | `evals/` | Test cases, rubric and scoring scripts |
@@ -156,4 +203,10 @@ It does not detect fraud. It also does not check relationships between columns (
 | `tests/` | Tests |
 | `samples/` | Small hand-made files, committed |
 | `data/` | Downloaded public datasets, not committed |
-| `reports/` | Generated reports, not committed |
+| `reports/` | Generated reports and case notes, not committed |
+
+## Data and licence
+
+The data is Sparkov, a simulated card transaction dataset (CC0 on Kaggle). No real customer is involved. Names, street addresses and card numbers are still left out of the database and all outputs.
+
+The code is under the MIT licence: see [LICENSE](LICENSE).

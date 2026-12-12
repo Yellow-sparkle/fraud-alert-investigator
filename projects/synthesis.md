@@ -1,4 +1,4 @@
-# Fraud case synthesis (Demo 2, capstone version)
+# Fraud case synthesis
 
 **Scope:** 6 cases from `data/fraudTrain.csv`: 4 fraud, 2 legitimate but unusual. Steps 1 and 2 only.
 

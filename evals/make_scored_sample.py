@@ -3,11 +3,13 @@ Run once: .venv/bin/python evals/make_scored_sample.py
 Writes evals/scored_alerts.json (ids only, shuffled) and data/scored_sample_labels.csv (labels, never shown to the agent).
 """
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 SEED = 20261212
-ROOT = "/Users/katezhukova/Documents/Maven/capstone/"
+ROOT = str(Path(__file__).resolve().parents[1]) + "/"
 COLS = ["trans_num", "trans_date_trans_time", "cc_num", "category", "amt", "is_fraud"]
 
 train = pd.read_csv(ROOT + "data/fraudTrain.csv", usecols=COLS)

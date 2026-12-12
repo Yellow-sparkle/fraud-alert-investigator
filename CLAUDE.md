@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Product
 
-Fraud Alert Investigator: an agent that investigates a suspicious card transaction and recommends **escalate**, **dismiss** or **needs more info**, with evidence. It is a 2-week course capstone with a 20-hour budget. [capstone-brief.md](capstone-brief.md) is the source of truth for scope, targets, test cases and the session plan.
+Fraud Alert Investigator: an agent that investigates a suspicious card transaction and recommends **escalate**, **dismiss** or **needs more info**, with evidence. It was built in about 20 hours over 2 weeks. [brief.md](brief.md) is the source of truth for scope, targets, test cases and the session plan.
 
 **Live system:** a read-only DuckDB database over Sparkov, served through MCP (`fraud-data`, registered in `.mcp.json`).
 
-Current state: see the Plan and Progress sections of [capstone-brief.md](capstone-brief.md) and `git log --oneline`. Do not rely on memory of what exists.
+Current state: see the Plan and Progress sections of [brief.md](brief.md) and `git log --oneline`. Do not rely on memory of what exists.
 
 ## Users
 
@@ -21,7 +21,6 @@ Current state: see the Plan and Progress sections of [capstone-brief.md](capston
 - **Evals results:** rules, logistic regression and agent compared on the same alerts: precision, recall, "needs more info" rate, evidence accuracy, time and cost per alert. Also report accuracy by confidence level. State the fraud share of the sample, and give recall as a count as well as a percentage (such as 20 of 25).
 - **Pass rule:** a pass means recall of at least 80%, precision at least as good as the rules baseline, and every quoted number matches its query. Always report the "needs more info" rate beside it.
 - **Dashboard:** Tableau Public, fed by CSV exports: fraud patterns, and the evals comparison.
-- **Presentation:** includes a live demo, for the teacher and other participants. Length not yet known.
 
 ## Rules
 
