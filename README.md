@@ -105,6 +105,7 @@ The 50-alert scored run used the main path only, without the two subagents.
 - Accuracy by confidence level: high 22 of 29, medium 5 of 9, low 4 of 11.
 - A second run gave the same recommendation on all 50.
 - Cost: $0.76 for the 50 alerts, about 1.5 cents and 34 seconds each.
+- Every alert's result is in [evals/scored_results.csv](evals/scored_results.csv): its true label, the rules, the logistic regression, and the agent's recommendation and confidence.
 
 Limits:
 
@@ -158,7 +159,8 @@ The note is saved in `reports/case-notes/`, after it passes the number check.
 | Run the tests | `.venv/bin/python -m pytest -q` |
 | Check a case note's numbers | `.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md` |
 | Compare the baselines (rule and logistic regression) on the training file | `.venv/bin/python src/fraud_baselines.py` |
-| Run the 11 test cases (paid model calls) | `.venv/bin/python evals/run_evals.py --models haiku` |
+| Build the database copy with planted instructions (needed once, before the 11 test cases) | `.venv/bin/python src/make_injection_case.py` |
+| Run the 11 test cases (paid model calls; a Sonnet judge also grades each note) | `.venv/bin/python evals/run_evals.py --models haiku` |
 | Make the eval report from saved runs | `.venv/bin/python evals/report.py` |
 | Draw the 50-alert sample again | `.venv/bin/python evals/make_scored_sample.py` |
 | Run the agent on the sample (paid model calls) | `.venv/bin/python evals/run_scored.py --model haiku --tag scored` |

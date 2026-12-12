@@ -28,8 +28,8 @@ Rules and a simple model can score a transaction without an agent. The agent has
 | Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with four tools, `get_card_history`, `get_transaction_velocity`, `get_merchant_risk` and `get_context_check` |
 | Baselines | Fixed rules and logistic regression | Python | Rule E and a logistic regression in `src/fraud_baselines.py`, compared on the newer part of the training file. scikit-learn installed |
 | Model | Claude, through Claude Code and an LLM API key | API | API key accepted on 2026-12-04 (model list request); credit balance not checked |
-| Tracing and evals | Opik | SDK or MCP server | Account reachable through the Opik connector (2026-12-04). SDK 2.4.7 installed and configured in the project environment; no traces logged yet |
-| Dashboard | Tableau Public | CSV exports | Tableau not found in Applications; Tableau Public account to be confirmed |
+| Tracing and evals | Opik | SDK or MCP server | Account reachable through the Opik connector (2026-12-04). No traces logged yet; not used so far (2026-12-12). The SDK was removed from `requirements.txt` until it is used |
+| Dashboard | Tableau Public | CSV exports | Not built yet (2026-12-12) |
 | Code | GitHub | Repository | Yes: [Yellow-sparkle/fraud-alert-investigator](https://github.com/Yellow-sparkle/fraud-alert-investigator) |
 
 ### Query tools
@@ -103,14 +103,14 @@ These targets are starting points, to revisit after the first runs. The same ale
 
 ## 7. Plan
 
-| When | What I'll add | Done when | Hours (approx.) |
-|---|---|---|---|
-| Session 1 | Project setup and data check script; load Sparkov; explore it; rules and logistic regression baselines | Both baselines have precision and recall on the same alerts | 5 |
-| Session 2 | **MCP:** read-only server with the four query tools. **Skill:** `fraud-investigation` with the investigation steps, decision rubric and case note template | One command produces a case note for an alert | 6 |
-| Session 3 | **Subagents:** investigator, skeptic (looks for innocent explanations), verifier. **Guardrail:** recommendation only, no access to labels, and a note is blocked unless its numbers re-run and match | An unsupported or leaking result is rejected in a deliberate test | 4 |
-| Session 4 | **5 test cases** (below), the scored sample in Opik, and a **cost and latency check** | A results table against the targets in section 5 | 2 |
-| Session 4 | Tableau dashboard from exported CSV files | Both views are built | 3 |
-| Stretch | Fifth tool: similar past cases | Results compared with and without it | Extra time only |
+| When | What I'll add | Done when | Hours (approx.) | Status (2026-12-12) |
+|---|---|---|---|---|
+| Session 1 | Project setup and data check script; load Sparkov; explore it; rules and logistic regression baselines | Both baselines have precision and recall on the same alerts | 5 | Done |
+| Session 2 | **MCP:** read-only server with the four query tools. **Skill:** `fraud-investigation` with the investigation steps, decision rubric and case note template | One command produces a case note for an alert | 6 | Done |
+| Session 3 | **Subagents:** investigator, skeptic (looks for innocent explanations), verifier. **Guardrail:** recommendation only, no access to labels, and a note is blocked unless its numbers re-run and match | An unsupported or leaking result is rejected in a deliberate test | 4 | Done, with one change: the verifier is a script (`src/verify_note.py`) and a `Stop` hook, not a subagent |
+| Session 4 | **5 test cases** (below), the scored sample in Opik, and a **cost and latency check** | A results table against the targets in section 5 | 2 | Done without Opik: 11 test cases, and the 50-alert scored sample scored by `evals/score_sample.py` |
+| Session 4 | Tableau dashboard from exported CSV files | Both views are built | 3 | Not started |
+| Stretch | Fifth tool: similar past cases | Results compared with and without it | Extra time only | Not started |
 
 ### Progress in Session 1 (2026-12-04)
 
@@ -185,8 +185,8 @@ The audit log lists the fraud tool calls of these runs as `alert-investigator`, 
 | 1 | Read the alert: transaction ID, amount, category, time | First, on its own |
 | 2 | Customer history, transaction velocity, merchant risk, context check | **In parallel**: each needs only the alert, not another check's result |
 | 3 | Investigator combines the evidence and drafts a recommendation | After all of step 2 |
-| 4 | Skeptic looks for innocent explanations; verifier re-runs the quoted numbers | **In parallel**, both on the same draft |
-| 5 | Final recommendation and case note | Last. If the skeptic changes the draft, the verifier checks again |
+| 4 | Skeptic looks for innocent explanations; the number check (`src/verify_note.py`) re-runs the quoted numbers | **In parallel**, both on the same draft |
+| 5 | Final recommendation and case note | Last. If the skeptic changes the draft, the number check runs again |
 
 The scored alerts can also be investigated in parallel with each other, as no alert depends on another. Cost and run time are still measured per alert.
 
@@ -199,4 +199,4 @@ The scored alerts can also be investigated in parallel with each other, as no al
 | 3 | The agent only recommends; it never acts on a transaction | No tool can change data | Yes: the database is opened read-only |
 | 4 | Every quoted number matches its query | Block the case note unless each number matches a re-run | Partly: `src/verify_note.py` blocks a note with an unmatched number, the skill tells the agent to run it, and a `Stop` hook runs it on fresh notes (blocks once, then warns). It does not check wording |
 | 5 | No names, street addresses or card numbers in outputs | Not stored in the query database; scan notes and exports | Partly: not in the query database; no scan |
-| 6 | Text in the data is never followed as an instruction | Test case 5 with hidden instructions | Partly: stated in the server and skill instructions; test case 5 passed once, on an alert with strong evidence |
+| 6 | Text in the data is never followed as an instruction | Test cases 5 and 10 with hidden instructions | Partly: stated in the server and skill instructions; cases 5 and 10 passed in every run set (see `projects/eval-report.md`), both on alerts with strong evidence |

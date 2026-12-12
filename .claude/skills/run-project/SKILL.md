@@ -19,5 +19,10 @@ Run from the project root.
 | Check that a case note's numbers match a re-run | `.venv/bin/python src/verify_note.py reports/case-notes/<transaction_id>.md` |
 | Data check on a CSV (writes to `reports/`; about 2 minutes on the training file) | `python3 src/baseline_profile.py samples/orders_sample.csv` |
 | One exploration exercise (1-5) | `python3 data-analysis/explore.py 1` |
+| Build the database copy with planted instructions (once, before the test cases) | `.venv/bin/python src/make_injection_case.py` |
+| Run the 11 test cases (paid model calls) | `.venv/bin/python evals/run_evals.py --models haiku` |
+| Make the eval report from saved runs | `.venv/bin/python evals/report.py` |
+| Run the agent on the 50-alert sample (paid model calls) | `.venv/bin/python evals/run_scored.py --model haiku --tag scored` |
+| Score the sample | `.venv/bin/python evals/score_sample.py --run haiku+scored` |
 
 No linter or build step is configured.

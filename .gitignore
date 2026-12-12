@@ -6,3 +6,4 @@ __pycache__/
 data/
 reports/
 .ipynb_checkpoints/
+evals/runs/
