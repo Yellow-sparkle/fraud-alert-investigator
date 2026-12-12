@@ -24,7 +24,7 @@ Rules and a simple model can score a transaction without an agent. The agent has
 | Input | Source | Format | Access today? |
 |---|---|---|---|
 | Transactions with fraud labels | Sparkov simulated credit card transactions, 2019-2020 ([Kaggle `kartik2112/fraud-detection`](https://www.kaggle.com/datasets/kartik2112/fraud-detection)) | CSV | Yes, in `data/`. Train: 1,296,675 rows, 0.579% fraud, 2019-01-01 to 2020-06-21. Test: 555,719 rows, 0.386% fraud, 2020-06-21 to 2020-12-31. 23 columns. Listed as CC0 |
-| Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | Not yet built |
+| Alerts to investigate | Sampled from `fraudTest.csv`; tuning alerts come from the end of `fraudTrain.csv` | CSV | 50 scored alerts in `evals/scored_alerts.json` (2026-12-12) |
 | Query tools | SQL I write, run on DuckDB and served through an MCP server | SQL, MCP | SQL and Python yes; window queries tried in SQLite. DuckDB 2.0.1 installed in the project environment and tested on the training file; MCP server built with four tools, `get_card_history`, `get_transaction_velocity`, `get_merchant_risk` and `get_context_check` |
 | Baselines | Fixed rules and logistic regression | Python | Rule E and a logistic regression in `src/fraud_baselines.py`, compared on the newer part of the training file. scikit-learn installed |
 | Model | Claude, through Claude Code and an LLM API key | API | API key accepted on 2026-12-04 (model list request); credit balance not checked |
@@ -130,9 +130,25 @@ These targets are starting points, to revisit after the first runs. The same ale
 | Model, threshold set for 80% recall | 54,129 | 1,310 | 2.42% | 81.52% |
 
 - Limits: rule E was chosen on the whole training file, including the scored rows, which may favour it. One input (`earlier_count`) was removed after seeing the first result, because it grows with time.
-- Open: rules, model and agent scored on the same sampled alerts from `fraudTest.csv`.
+- Rules, model and agent were scored on the same alerts from `fraudTest.csv` on 2026-12-12 (below).
+
+### Scored sample (2026-12-12)
+
+50 alerts from `fraudTest.csv`: 25 fraud, 10 random non-fraud and 15 non-fraud that fire a warning sign.
+
+| Method | Frauds caught (of 25) | Precision |
+|---|---|---|
+| Rules | 16 (64%) | 57.1% (16 of 28) |
+| Logistic regression | 16 (64%) | 72.7% (16 of 22) |
+| Agent (Haiku) | 21 (84%) | 58.3% (21 of 36) |
+
+The agent passes the pass rule. "Needs more info": 1 of 50. Details and limits are in the [README](README.md#results). Repeat with `evals/score_sample.py --run haiku+scored`.
+
+Still open: traces in Opik and the Tableau dashboard.
 
 ### The 5 test cases
+
+The set has since grown to 11 cases, in `evals/cases.json`; results are in [projects/eval-report.md](projects/eval-report.md). The table below records the first run.
 
 Cases 1-4 are real transactions from the end of the training file (tuning data, not the test file). The expected result comes from the label, which I checked outside the agent's tools. Confidence is not part of the expected result, because the rubric sets it.
 

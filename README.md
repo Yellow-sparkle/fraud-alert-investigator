@@ -4,7 +4,46 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 ## Status
 
-In progress: data checked and explored, two fraud baselines (a rule and a logistic regression) compared, four query tools served over MCP, and a first investigation skill. Subagents and evals are not built yet.
+Built and tested: four read-only query tools served over MCP, the `fraud-investigation` skill, two subagents (investigator and skeptic), three hooks, a number check for every note, 11 hand-picked test cases, and a scored sample of 50 alerts. Not built: tracing in Opik and the Tableau dashboard.
+
+## Results
+
+50 alerts from the test file, never used for tuning: 25 fraud and 25 non-fraud (10 random and 15 that fire a warning sign). The sample, seed and pass rule were fixed before the run. The fraud share is 50% by design, so precision is higher than it would be in a real alert queue.
+
+| Method | Frauds caught (recall) | False alarms | Precision |
+|---|---|---|---|
+| Rules | 16 of 25 (64%) | 12 | 57.1% |
+| Logistic regression | 16 of 25 (64%) | 6 | 72.7% |
+| Agent (Claude Haiku) | 21 of 25 (84%) | 15 | 58.3% |
+
+- **Pass rule: passed.** Recall is at least 80%, precision is at least that of the rules, and every quoted number matches its query (50 of 50 notes).
+- "Needs more info": 1 of 50.
+- Accuracy by confidence level: high 22 of 29, medium 5 of 9, low 4 of 11.
+- A second run gave the same recommendation on all 50.
+- Cost: $0.76 for the 50 alerts, about 1.5 cents and 34 seconds each.
+
+Limits:
+
+- With 25 frauds the sample is small: the 95% interval for the agent's recall is 65% to 94%.
+- The agent escalated exactly when one of the skill's warning signs fired, so the decision follows a rule. The agent adds the checked evidence and a confidence level.
+- 3 of the 4 missed frauds were dismissed with high confidence.
+- The scored run used one Haiku agent with the skill, without the subagents.
+
+To repeat the sample and the scoring (needs both CSV files; `run_scored.py` makes paid model calls):
+
+```bash
+.venv/bin/python evals/make_scored_sample.py
+```
+
+```bash
+.venv/bin/python evals/run_scored.py --model haiku --tag scored
+```
+
+```bash
+.venv/bin/python evals/score_sample.py --run haiku+scored
+```
+
+The 11 test cases are reported separately in [projects/eval-report.md](projects/eval-report.md).
 
 ## Run
 
@@ -22,15 +61,15 @@ python3 src/baseline_profile.py samples/orders_sample.csv
 
 The report is written to `reports/` as Markdown and JSON.
 
-## Exercises
+## Data analysis
 
-Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). Fill in the TODOs in `data-analysis/explore.py`, then run one by number:
+Exploration of the Sparkov training data (needs `data/fraudTrain.csv`). The notebook holds the worked analysis. To try the same five exercises yourself, fill in the TODOs in `data-analysis/explore.py`, then run one by number:
 
 ```bash
 python3 data-analysis/explore.py 1
 ```
 
-Or work in the notebook, `data-analysis/explore.ipynb`:
+Open the notebook, `data-analysis/explore.ipynb`:
 
 ```bash
 .venv/bin/jupyter lab data-analysis/explore.ipynb
@@ -81,6 +120,11 @@ It does not detect fraud. It also does not check relationships between columns (
 | Folder | Content |
 |---|---|
 | `src/` | Code |
+| `.claude/` | Skills, subagents and hooks |
+| `data-analysis/` | Exploration of the training data |
+| `evals/` | Test cases, rubric and scoring scripts |
+| `projects/` | Written reports |
+| `research/` | Six fraud cases studied early on |
 | `tests/` | Tests |
 | `samples/` | Small hand-made files, committed |
 | `data/` | Downloaded public datasets, not committed |

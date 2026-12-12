@@ -10,12 +10,10 @@ Fraud Alert Investigator: an agent that investigates a suspicious card transacti
 
 Current state: see the Plan and Progress sections of [capstone-brief.md](capstone-brief.md) and `git log --oneline`. Do not rely on memory of what exists.
 
-## Users and stakeholders
+## Users
 
 - **User:** a fraud analyst working through an alert queue. They make the final decision.
-- **Builder:** a business analyst moving into data analysis and data science, learning Python, with some SQL, and especially interested in evals and metrics. Explain Python and SQL step by step, in plain language.
-- **Stakeholders:** the course teacher, and the other participants, who will see the project presented. There are no outside business stakeholders.
-- **Also:** the work may serve as a data analyst portfolio piece.
+- **Builder:** a business analyst moving into data analysis.
 
 ## Output formats
 
@@ -46,5 +44,7 @@ Run tests with `.venv/bin/python -m pytest -q`. For setup, the notebook, buildin
 - `src/features.py` builds the model inputs from a Sparkov CSV, with history from earlier rows only; `src/fraud_baselines.py` trains and scores the baselines.
 - `data-analysis/common.py` is the loader for the exercises. It drops personal columns, replaces `cc_num` with `card_id`, strips the merchant prefix and sorts by time. It can copy the frame into an in-memory SQLite table `tx`. Reuse these rules in any new loader.
 - `src/build_database.py` copies both CSVs into DuckDB table `tx` **without** the label or personal columns, and writes `label_history` (daily fraud totals per merchant and category, training file only); its `card_id` differs from the one in the exercises. Tool logic lives in `src/card_history.py` and `src/velocity.py` (each returns its SQL with the results; velocity reuses the earlier-transactions SQL from card history; `src/context_check.py` compares with the category and the card's distances; `src/merchant_risk.py` reads past fraud totals at least 30 days old); `src/mcp_server.py` only exposes it, opening the database read-only.
-- Planned, per the brief: investigator, skeptic and verifier subagents; scoring in Opik.
+- `.claude/agents/` has the investigator and skeptic subagents; the scored sample did not use them. The verifier's job is done by `src/verify_note.py` and a `Stop` hook, not a subagent.
+- `evals/` runs and grades the 11 cases and the 50-alert scored sample; results are in the README and `projects/eval-report.md`. Saved runs in `evals/runs/` are not committed.
+- Not built: Opik tracing and the Tableau dashboard.
 - `data/` and `reports/` are not committed.
