@@ -172,7 +172,7 @@ Measured on 2026-12-09, subagent only (it drafts the note; saving and number-che
 | Four alerts in parallel | About 37 seconds until the last finished |
 | Earlier three-alert run, including rewording of blocked notes | About 78 seconds until all notes passed; 3 minutes 7 seconds for the whole request |
 
-Target: under 2 minutes per alert. The subagent part meets it. Cost has not been measured yet.
+Target: under 2 minutes per alert. The subagent part meets it. Cost was not measured for these runs; on the scored sample (one Haiku agent, no subagents) an alert took about 34 seconds and cost about $0.015 (see [README](README.md#cost-time-and-tokens)).
 
 ### Guardrail check inside subagents
 
