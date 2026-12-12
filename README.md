@@ -129,7 +129,7 @@ From the same 50-alert run with Claude Haiku, as reported by Claude Code for eac
 
 All 50 alerts cost $0.76 and used 16.2 million tokens. A second run of the same 50 cost $0.75. At this average, 1,000 alerts would cost about $15. Recompute with `.venv/bin/python evals/cost_summary.py`, which reads the committed results file.
 
-The agent does not replace the analyst's review: every alert still goes to a person. Analyst time was not measured, so no time saving is claimed.
+**For context (not measured here):** INETCO, a vendor of AI investigation tools, writes that at most financial institutions one fraud case takes an analyst 10 to 30 minutes, spent pulling transaction history, checking device and behavioural data, weighing risk signals and documenting a decision ([INETCO, 2026](https://www.inetco.com/why-slow-fraud-investigations-cost-more-than-you-think-the-roi-case-for-ai-assisted-investigation)). A credit union example describes one alert taking 36 minutes, most of it spent gathering data ([CUInsight](https://www.cuinsight.com/credit-unions-dont-have-a-detection-problem-they-have-an-investigation-problem/)). This agent gathers the data and drafts a number-checked note in about 34 seconds for about 1.5 cents. The analyst still reads the note and decides on every alert, so how much analyst time it saves was not measured.
 
 The 11 hand-picked test cases (ordinary, edge and red-flag cases) are reported in [projects/eval-report.md](projects/eval-report.md).
 
