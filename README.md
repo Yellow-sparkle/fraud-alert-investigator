@@ -6,6 +6,34 @@ An agent that investigates a suspicious transaction and recommends a decision, w
 
 Built and tested: four read-only query tools served over MCP, the `fraud-investigation` skill, two subagents (investigator and skeptic), three hooks, a number check for every note, 11 hand-picked test cases, and a scored sample of 50 alerts. Not built: tracing in Opik and the Tableau dashboard.
 
+## How it works
+
+```mermaid
+flowchart TD
+    A["Fraud analyst: transaction ID"] --> M["Main agent + fraud-investigation skill"]
+    M -. "optional" .-> I["Subagent: alert-investigator (Haiku)<br/>drafts the note"]
+    I -.-> S["Subagent: alert-skeptic (Sonnet)<br/>looks for innocent explanations"]
+    S -.-> M
+    M <--> T["fraud-data MCP server<br/>4 read-only tools"]
+    I <--> T
+    S <--> T
+    T <--> D[("DuckDB<br/>no label on transactions")]
+    M --> V["Number check: verify_note.py"]
+    V -- "blocked: fix" --> M
+    V -- "passed" --> N["Case note: escalate, dismiss or needs more info"]
+    N --> E["Analyst decides"]
+```
+
+Three hooks run automatically:
+
+| Hook | When | What it does |
+|---|---|---|
+| `block_test_labels.py` | Before a file is read or a command runs | Blocks access to the labelled test file |
+| `log_fraud_calls.py` | After a data tool is called | Writes an audit log |
+| `check_case_notes.py` | When Claude is about to finish | Re-checks the numbers in fresh case notes |
+
+The 50-alert scored run used the main path only, without the two subagents.
+
 ## Results
 
 50 alerts from the test file, never used for tuning: 25 fraud and 25 non-fraud (10 random and 15 that fire a warning sign). The sample, seed and pass rule were fixed before the run. The fraud share is 50% by design, so precision is higher than it would be in a real alert queue.
