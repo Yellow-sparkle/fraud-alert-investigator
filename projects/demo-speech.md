@@ -26,15 +26,15 @@ only recommends. It never blocks a card."
 "I'll give it one alert from my test set, a 1,153 dollar online shopping purchase at 10 at
 night. While it works: it has four read-only tools, the card's history, how fast purchases
 come in, how the purchase compares with the card's normal behaviour, and how risky the
-merchant category has been. It cannot see the fraud label, and it only sees transactions from
-before the alert."
+merchant category has been. It cannot see whether this alert is fraud, and it only sees
+transactions from before the alert."
 When the note appears: "Recommendation: escalate, confidence high. Evidence for: about twelve times
 the card's usual amount, bigger than anything on this card before. Evidence against: nothing
 unusual in the previous 24 hours. And a line for what it could not check: whether the
 cardholder made the purchase."
 
 **3. Self-check moment (50 s)**
-"The agent checks its own work. Before a note is saved, a script re-runs every query and
+"The agent checks its own work. Before a note is shown, a script re-runs every query and
 checks every number in the note. Here is a recorded run where it caught the agent. The agent
 wrote that a purchase happened 'at 01:35'. That time is not in the query result. The agent had
 worked it out itself. The check blocked the note, and the agent rewrote the line to '16.7
@@ -45,17 +45,19 @@ minutes earlier', which is in the data. In my 50 alerts, every final note passed
 "My one number: on 50 alerts the agent has never seen, 25 of them real fraud, it escalated 21
 of the 25. That is 84 percent recall, and my target was 80. The simple rules I compare against
 caught 16 of 25, 64 percent, and a logistic regression also caught 16. On the same 50 alerts,
-the agent's precision is 58 percent, the rules' is 57. So it catches more fraud without raising
-more false alarms. It said 'needs more info' on 1 alert of 50."
+the agent's precision is 58 percent, the rules' is 57. So it caught 5 more frauds for 3 more
+false alarms: the same precision, not better. It said 'needs more info' on 1 alert of 50."
 
 **5. The limit and what is next (50 s)**
 "Three honest limits. First, 25 frauds is small: the real recall could be anywhere from about
-65 to 94 percent. Second, I built the sample half fraud, so the precision is not what an
-analyst sees in a real queue, where fraud is under half a percent. Third, 3 of the 4 frauds it
-missed were dismissed with high confidence. These are quiet frauds: normal amount, normal time,
-nothing for the tools to see. What did help is the confidence level. When the agent says high,
-it is right 13 of 17 times when it escalates. When it says low, 4 of 11. So the analyst can
-look at the low ones first and skip nothing. Next I want to track every run in Opik and build
+65 to 94 percent. Second, the sample is half fraud by design. In the real test queue, where
+fraud is 0.36 percent, the same warning signs give about 15 percent precision, the same as the
+simple rules. Third, 3 of the 4 frauds it missed were dismissed with high confidence. These are
+quiet frauds: normal amount, normal time, nothing for the tools to see.
+And one thing I learned: on all 50 alerts, the decision followed the skill's warning signs
+exactly. So the decision is a rule. What the agent adds is the checked evidence, and a
+confidence level that means something: when it escalates with high confidence it was right
+13 of 17 times, with low confidence 4 of 11. Next I want to track every run in Opik and build
 the dashboard. Thank you."
 
 ## Live demo: exact steps
@@ -76,12 +78,27 @@ the dashboard. Thank you."
 
 ## Likely questions
 
-- **Why not just use the rules?** They caught 16 of 25. The agent caught 21 of 25 at the same precision.
+- **Why not just use the rules?** They caught 16 of 25. The agent caught 21 of 25 at the same
+  precision. The 5 extra are the "recent spree" warning sign, which the simple rules don't have.
+- **So why do you need an LLM at all?** Honest answer: for the decision, you don't. On all 50 alerts
+  it escalated exactly when a warning sign fired. The LLM gathers the evidence, writes it with a
+  query behind each number, and gives a confidence level. That is what the analyst reads. A
+  three-sign rule could make the same call, but it would not explain itself.
 - **Why is precision only 58%?** The sample is half fraud by design, and the agent never dismisses
   a transaction where a warning sign fires. All 15 non-frauds that fired a signal were escalated.
   It never escalated the 10 random non-frauds.
+- **What would precision be in a real queue?** On the whole test file (555,570 transactions, 0.36%
+  fraud), the agent's warning signs flag 11,552 and catch 1,738 of 1,996 frauds: 87% recall,
+  15.0% precision. The simple rules: 71% recall, 15.5% precision. So in a real queue it catches
+  more for about the same precision, slightly lower, not higher. This assumes the agent keeps
+  following its table, as it did on 50 of 50.
 - **Is 21 of 25 reliable?** The interval is 65 to 94%. It passes the 80% target, but not by much
-  certainty. I decided the sample, the seed and the pass rule before running.
+  certainty. I decided the sample, the seed and the pass rule before running. The whole-file
+  figure of 87% for the same warning signs supports it. Each alert was run once, so run-to-run
+  variation is not measured.
+- **Why does logistic regression have 73% precision?** It flagged fewer (22) and raised only 6 false
+  alarms, but it caught 16 of 25, below the 80% target. It is the better choice if false alarms
+  cost more than missed fraud.
 - **Did you tune on this data?** No. I tuned on the training file. The test file was only used for this sample.
 - **Cost?** About 1.5 cents and 40 seconds per alert with Haiku. 50 alerts cost $0.75.
 - **What does it not do?** It cannot block or close anything, and quiet fraud with no warning sign gets through.
