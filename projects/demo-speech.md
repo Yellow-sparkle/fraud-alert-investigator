@@ -46,7 +46,8 @@ minutes earlier', which is in the data. In my 50 alerts, every final note passed
 of the 25. That is 84 percent recall, and my target was 80. The simple rules I compare against
 caught 16 of 25, 64 percent, and a logistic regression also caught 16. On the same 50 alerts,
 the agent's precision is 58 percent, the rules' is 57. So it caught 5 more frauds for 3 more
-false alarms: the same precision, not better. It said 'needs more info' on 1 alert of 50."
+false alarms: the same precision, not better. It said 'needs more info' on 1 alert of 50.
+I ran all 50 a second time: the same recommendation on all 50."
 
 **5. The limit and what is next (50 s)**
 "Three honest limits. First, 25 frauds is small: the real recall could be anywhere from about
@@ -94,8 +95,11 @@ the dashboard. Thank you."
   following its table, as it did on 50 of 50.
 - **Is 21 of 25 reliable?** The interval is 65 to 94%. It passes the 80% target, but not by much
   certainty. I decided the sample, the seed and the pass rule before running. The whole-file
-  figure of 87% for the same warning signs supports it. Each alert was run once, so run-to-run
-  variation is not measured.
+  figure of 87% for the same warning signs supports it.
+- **Does it give the same answer twice?** I ran all 50 twice. The recommendation was the same on
+  50 of 50. The confidence level was the same on 41 of 50. All 9 changes were escalations that
+  moved between low and medium, the "is the evidence against strong?" judgment. High confidence
+  never changed. So the low/medium split is the soft part; high and the decision are stable.
 - **Why does logistic regression have 73% precision?** It flagged fewer (22) and raised only 6 false
   alarms, but it caught 16 of 25, below the 80% target. It is the better choice if false alarms
   cost more than missed fraud.
