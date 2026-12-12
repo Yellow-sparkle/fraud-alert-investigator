@@ -200,7 +200,7 @@ Runs that passed the check out of runs where it applied.
 - `haiku+skill2` / case11-quiet-fraud / R1 Right recommendation: expected escalate, got dismiss
 - `haiku+skill2` / case11-quiet-fraud / R6 Evidence is facts (judge): 1 of 7 lines fail; first, line 5: - 25.6% of the card's earlier transactions fall between 22:00 and 03:5 (Ends with reasoning 'not unusual for the card')
 
-## R7: does the confidence fit the evidence? (graded by Kate)
+## R7: does the confidence fit the evidence? (graded by the builder)
 
 51 of 51 graded notes fit, graded against the R7 rule in the rubric
 (grades in `evals/r7_grades.json`). Not part of the score above. Case 11 fits although it is
@@ -285,4 +285,4 @@ skill rates that way are fraud, but they hold 9.8% of all training frauds (see t
   Skill, Write, Edit, and the number check). A run that needs another shell command is stopped,
   and that is what failed Sonnet on case 1 (see its failures).
 - The pass bar, strict scoring and the choice of models were decisions taken by default or
-  by Kate; see the rubric.
+  by the builder; see the rubric.

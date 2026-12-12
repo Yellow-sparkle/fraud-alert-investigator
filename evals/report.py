@@ -173,7 +173,7 @@ Runs that passed the check out of runs where it applied.
 
 {chr(10).join(failures) if failures else "None."}
 
-## R7: does the confidence fit the evidence? (graded by Kate)
+## R7: does the confidence fit the evidence? (graded by the builder)
 
 {fits} of {graded_rows} graded notes fit, graded against the R7 rule in the rubric
 (grades in `evals/r7_grades.json`).{not_graded_line} Not part of the score above. Case 11 fits although it is
@@ -206,7 +206,7 @@ skill rates that way are fraud, but they hold 9.8% of all training frauds (see t
   Skill, Write, Edit, and the number check). A run that needs another shell command is stopped,
   and that is what failed Sonnet on case 1 (see its failures).
 - The pass bar, strict scoring and the choice of models were decisions taken by default or
-  by Kate; see the rubric.
+  by the builder; see the rubric.
 """
     OUTPUT.write_text(text)
     print(f"Wrote {OUTPUT.relative_to(ROOT)} from {len(runs)} runs.")
