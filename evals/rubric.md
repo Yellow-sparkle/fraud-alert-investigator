@@ -104,8 +104,10 @@ looking at results would be tuning the grade to the outcome. The report shows th
 figure in its headline and what the pass counts would be if R9 counted. R9 also measures the
 drafting process, not the final note the analyst sees.
 
-**Still to decide before the scored 50-alert run:** whether R9 counts toward the score, and
-with what weight. Write the decision here before running, not after.
+**Decision before the scored 50-alert run (2026-12-12):** R9 stays reported only, weight 0, for
+the scored run too. Written before running. The scored sample (`evals/make_scored_sample.py`,
+seed 20261212: 25 fraud, 10 random non-fraud, 15 non-fraud that fire a signal) and its pass
+clause were also fixed before any run.
 
 ## What was changed after the first draft
 
