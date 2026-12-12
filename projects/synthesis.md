@@ -51,4 +51,4 @@ Legitimate case 6 has more than twice as many recent purchases as either fraud c
 
 ## Not done
 
-Step 3 (which signal covers more fraud money across the training data) was left out on purpose, so that exercises 4 and 5 stay open.
+Step 3 (which signal covers more fraud money across the training data) was left out on purpose, so that exercises 4 and 5 stay open. (Both exercises were solved later, in `data-analysis/explore.ipynb`.)

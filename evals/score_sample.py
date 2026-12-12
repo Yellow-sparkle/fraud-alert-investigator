@@ -69,14 +69,26 @@ for transaction_id in labels.index:
     text = note_file.read_text() if note_file.exists() else ""
     rec = re.search(r"^\*\*Recommendation:\*\* (escalate|dismiss|needs more info)\s*$", text, re.M)
     conf = re.search(r"^\*\*Confidence:\*\* (low|medium|high)\s*$", text, re.M)
+    # Cost, time and tokens, as reported by `claude -p` for this alert's run.
+    run_file = folder / f"{transaction_id}.json"
+    run = json.loads(run_file.read_text()) if run_file.exists() else {}
+    usage = run.get("usage", {})
     agent[transaction_id] = {
         "rec": rec.group(1) if rec else "no note",
         "conf": conf.group(1) if conf else None,
         "numbers_ok": bool(text) and not check_note(connection, text),
+        "cost_usd": run.get("total_cost_usd"),
+        "seconds": round(run["duration_ms"] / 1000, 1) if "duration_ms" in run else None,
+        "turns": run.get("num_turns"),
+        "input_tokens": usage.get("input_tokens"),
+        "cache_write_tokens": usage.get("cache_creation_input_tokens"),
+        "cache_read_tokens": usage.get("cache_read_input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
     }
-sample["agent"] = pd.Series({k: v["rec"] for k, v in agent.items()})
-sample["conf"] = pd.Series({k: v["conf"] for k, v in agent.items()})
-sample["numbers_ok"] = pd.Series({k: v["numbers_ok"] for k, v in agent.items()})
+USAGE_COLUMNS = ["cost_usd", "seconds", "turns", "input_tokens", "cache_write_tokens",
+                 "cache_read_tokens", "output_tokens"]
+for column in ["rec", "conf", "numbers_ok"] + USAGE_COLUMNS:
+    sample["agent" if column == "rec" else column] = pd.Series({k: v[column] for k, v in agent.items()})
 sample["is_fraud"] = labels["is_fraud"]
 sample["draw"] = labels["draw"]
 sample["agent_flag"] = sample["agent"] == "escalate"
@@ -119,6 +131,6 @@ print(f"Frauds not escalated ({len(quiet)}): " + ", ".join(
     f"{i[:8]} {r.agent}/{r.conf}" for i, r in quiet.iterrows()))
 
 out = sample.drop(columns=[]).reset_index()[["transaction_id", "draw", "is_fraud", "rules", "logreg",
-                                             "agent", "conf", "numbers_ok"]]
+                                             "agent", "conf", "numbers_ok"] + USAGE_COLUMNS]
 out.to_csv(folder.parent / "scored_results.csv", index=False)
 print(f"\nSaved {folder.parent / 'scored_results.csv'}")

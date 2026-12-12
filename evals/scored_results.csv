@@ -1,51 +1,51 @@
-transaction_id,draw,is_fraud,rules,logreg,agent,conf,numbers_ok
-4db3a83a79dec7eb1be7cdaabb5989df,random non-fraud,0,False,False,dismiss,high,True
-79f7c82fe50e90466309135ad1b793d9,fraud,1,True,True,escalate,high,True
-f44ad52686a4526aa8812b143a1e8b3d,flagged: S2 only,0,True,False,escalate,low,True
-55e67a9b235744e04660eaeb82e05752,random non-fraud,0,False,False,dismiss,high,True
-513c6b0a6c1beae8f19531face3b8ae7,flagged: S3 only,0,False,False,escalate,low,True
-e8b82ec2bc7d533fbe0149183513e862,fraud,1,True,True,escalate,high,True
-ec5cafc0a27428e05b2aeb2a9a734fa9,flagged: S2 only,0,True,False,escalate,medium,True
-e195764ee37373e25f4ed63ee75f5f4b,flagged: 2+ signals,0,True,True,escalate,high,True
-25c21a1fe8f04865ae0c5aafa3d41b61,fraud,1,True,True,escalate,high,True
-1917cad037134de262237259665f21a4,flagged: S1 only,0,True,False,escalate,medium,True
-488f34b6083c1978e69cf739945e8af0,flagged: S1 only,0,True,False,escalate,medium,True
-847f108cfacafe73c38d85bb25abfd11,random non-fraud,0,False,False,dismiss,high,True
-f869e2db1bb4d477d6f44c0f95d96c15,random non-fraud,0,False,False,dismiss,high,True
-d23f1818489b3ee50423690ab109cc8d,flagged: S3 only,0,False,False,escalate,low,True
-08c9b264a4f8ad5f3153514953a46fe5,random non-fraud,0,False,False,dismiss,high,True
-59169eeb54976040638fdb2e620ffc9e,random non-fraud,0,False,False,dismiss,high,True
-7cff219a1b22e7a8c3e578d34f2d1a3c,fraud,1,False,False,escalate,medium,True
-6798949696571ac0cd625456639a76c0,fraud,1,False,False,needs more info,low,True
-a3ee2c706627d2edfa1756e0bace5a1b,fraud,1,True,True,escalate,high,True
-d00cc8caab6dd6a53a48360f7a299ff9,fraud,1,False,False,dismiss,high,True
-38727838926f6a4237a6346daa7605d4,fraud,1,True,True,escalate,high,True
-e65981c43c21dc4dbfb70891593d0bf9,fraud,1,True,True,escalate,high,True
-0c02c5f261af4715922298b144eb7f5f,fraud,1,True,True,escalate,high,True
-9f13a3f9c96016da73ee6e2300603a92,fraud,1,True,True,escalate,high,True
-6231485566b6ebfe132c02ed70c11747,fraud,1,True,True,escalate,high,True
-7b5d5da72731df5457282002a2057955,fraud,1,False,False,dismiss,high,True
-fdda56e8c754897aba310370f14b8b71,fraud,1,False,False,escalate,medium,True
-694ca4411df14d693e8ee25543f32a27,random non-fraud,0,False,False,dismiss,high,True
-367c012a3c63266959e0140086aa2f1e,fraud,1,False,False,escalate,low,True
-b646873eaa7d6a33c74910b668f738ce,fraud,1,False,False,dismiss,high,True
-ff97996db57516c9852c77a30373be94,fraud,1,True,True,escalate,high,True
-5b56897aae4b9d4b8439ca0abbc9b38d,fraud,1,True,True,escalate,high,True
-ae2eb10746001e4f857bfb665a4bd37f,flagged: S3 only,0,False,False,escalate,low,True
-cdab63c8846a9bec2488209db941db9f,fraud,1,False,False,escalate,low,True
-4dec57d93e275d80e278a679383f5a38,flagged: S2 only,0,True,False,escalate,low,True
-db41c116be1ef15d7642443271488353,flagged: S1 only,0,True,True,escalate,low,True
-15d42e80002c3f2a534984cb6f5ffa38,flagged: S2 only,0,True,False,escalate,low,True
-4bce1357c18f56edfa4da236b615c3ca,fraud,1,True,True,escalate,low,True
-0d633657b1d4e8c6c678067a345abf0f,fraud,1,True,True,escalate,low,True
-51361bb487c51681beefe5823ead68f2,flagged: S1 only,0,True,True,escalate,medium,True
-da20e022a35c10c4dad503ad9b2f118d,flagged: 2+ signals,0,True,True,escalate,high,True
-99759c4c41396188a9fb5498650aa775,fraud,1,True,True,escalate,high,True
-053cf8e0f4ce0eaabed32442b6376af3,random non-fraud,0,False,False,dismiss,high,True
-cd4172ed4c50a7d20734f86383b431ab,fraud,1,True,True,escalate,medium,True
-c47871718bf732766cf638b1068bd9ab,fraud,1,False,False,escalate,medium,True
-12b04dcf249b2f3319290eb90c40ca60,flagged: 2+ signals,0,True,True,escalate,high,True
-611fff72c27462a7197d771d34f200ab,fraud,1,True,True,escalate,high,True
-13c924890f28c88907fe40817fc2bf75,random non-fraud,0,False,False,dismiss,medium,True
-70c3254616e8337772a0cd12e887c7bf,flagged: 2+ signals,0,True,True,escalate,high,True
-808c0f579b5ec7c1f9a623cd1ba95221,random non-fraud,0,False,False,dismiss,high,True
+transaction_id,draw,is_fraud,rules,logreg,agent,conf,numbers_ok,cost_usd,seconds,turns,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens
+4db3a83a79dec7eb1be7cdaabb5989df,random non-fraud,0,False,False,dismiss,high,True,0.01388073,28.9,9,10,40735,235423,6757
+79f7c82fe50e90466309135ad1b793d9,fraud,1,True,True,escalate,high,True,0.015000150000000002,34.3,11,10,43221,237295,7964
+f44ad52686a4526aa8812b143a1e8b3d,flagged: S2 only,0,True,False,escalate,low,True,0.014430510000000002,32.1,9,10,41651,236481,7469
+55e67a9b235744e04660eaeb82e05752,random non-fraud,0,False,False,dismiss,high,True,0.01381762,26.6,9,10,41380,237112,6339
+513c6b0a6c1beae8f19531face3b8ae7,flagged: S3 only,0,False,False,escalate,low,True,0.01781237,40.1,13,16,45351,421107,9059
+e8b82ec2bc7d533fbe0149183513e862,fraud,1,True,True,escalate,high,True,0.01640054,38.7,11,12,43829,303704,9193
+ec5cafc0a27428e05b2aeb2a9a734fa9,flagged: S2 only,0,True,False,escalate,medium,True,0.01548275,35.3,11,12,42343,300145,8023
+e195764ee37373e25f4ed63ee75f5f4b,flagged: 2+ signals,0,True,True,escalate,high,True,0.01440369,30.9,11,10,41659,236039,7421
+25c21a1fe8f04865ae0c5aafa3d41b61,fraud,1,True,True,escalate,high,True,0.017331080000000002,45.6,11,12,45205,304488,10488
+1917cad037134de262237259665f21a4,flagged: S1 only,0,True,False,escalate,medium,True,0.01429769,30.6,9,10,41265,235769,7372
+488f34b6083c1978e69cf739945e8af0,flagged: S1 only,0,True,False,escalate,medium,True,0.013992050000000002,30.3,9,10,41044,235775,6849
+847f108cfacafe73c38d85bb25abfd11,random non-fraud,0,False,False,dismiss,high,True,0.01325438,23.7,9,10,40018,234728,5805
+f869e2db1bb4d477d6f44c0f95d96c15,random non-fraud,0,False,False,dismiss,high,True,0.013535710000000003,25.8,9,10,40493,235361,6165
+d23f1818489b3ee50423690ab109cc8d,flagged: S3 only,0,False,False,escalate,low,True,0.01931539,43.0,14,20,45008,564329,9337
+08c9b264a4f8ad5f3153514953a46fe5,random non-fraud,0,False,False,dismiss,high,True,0.012995710000000002,25.0,9,8,40627,173051,6278
+59169eeb54976040638fdb2e620ffc9e,random non-fraud,0,False,False,dismiss,high,True,0.016480320000000003,36.4,13,14,43263,362982,8393
+7cff219a1b22e7a8c3e578d34f2d1a3c,fraud,1,False,False,escalate,medium,True,0.0188795,49.9,13,12,48069,307500,12379
+6798949696571ac0cd625456639a76c0,fraud,1,False,False,needs more info,low,True,0.01366737,26.4,9,10,40435,235037,6458
+a3ee2c706627d2edfa1756e0bace5a1b,fraud,1,True,True,escalate,high,True,0.01910377,45.0,15,18,45195,500097,10124
+d00cc8caab6dd6a53a48360f7a299ff9,fraud,1,False,False,dismiss,high,True,0.013855160000000002,26.4,11,10,41090,235416,6564
+38727838926f6a4237a6346daa7605d4,fraud,1,True,True,escalate,high,True,0.0155738,40.6,9,8,44330,173100,9952
+e65981c43c21dc4dbfb70891593d0bf9,fraud,1,True,True,escalate,high,True,0.014950510000000004,32.6,11,12,41610,298281,7289
+0c02c5f261af4715922298b144eb7f5f,fraud,1,True,True,escalate,high,True,0.014853529999999998,31.6,11,12,41355,297833,7206
+9f13a3f9c96016da73ee6e2300603a92,fraud,1,True,True,escalate,high,True,0.01610555,37.8,11,12,43103,300225,8963
+6231485566b6ebfe132c02ed70c11747,fraud,1,True,True,escalate,high,True,0.015693870000000002,39.2,11,10,43781,235867,9156
+7b5d5da72731df5457282002a2057955,fraud,1,False,False,dismiss,high,True,0.014848329999999998,30.8,11,12,41474,297783,7149
+fdda56e8c754897aba310370f14b8b71,fraud,1,False,False,escalate,medium,True,0.018843790000000003,48.4,13,16,46030,437319,10526
+694ca4411df14d693e8ee25543f32a27,random non-fraud,0,False,False,dismiss,high,True,0.01331672,25.5,9,10,40104,235042,5889
+367c012a3c63266959e0140086aa2f1e,fraud,1,False,False,escalate,low,True,0.01415945,32.8,9,8,42579,173385,7818
+b646873eaa7d6a33c74910b668f738ce,fraud,1,False,False,dismiss,high,True,0.013292410000000001,24.8,9,10,39981,234621,5898
+ff97996db57516c9852c77a30373be94,fraud,1,True,True,escalate,high,True,0.01594905,37.5,12,12,43165,301835,8593
+5b56897aae4b9d4b8439ca0abbc9b38d,fraud,1,True,True,escalate,high,True,0.015134640000000001,36.3,11,10,42819,236784,8404
+ae2eb10746001e4f857bfb665a4bd37f,flagged: S3 only,0,False,False,escalate,low,True,0.01626748,40.4,11,12,43619,301448,9056
+cdab63c8846a9bec2488209db941db9f,fraud,1,False,False,escalate,low,True,0.019768740000000003,51.1,15,18,46247,501604,11003
+4dec57d93e275d80e278a679383f5a38,flagged: S2 only,0,True,False,escalate,low,True,0.01386312,28.0,9,10,40880,235862,6655
+db41c116be1ef15d7642443271488353,flagged: S1 only,0,True,True,escalate,low,True,0.014823060000000002,30.5,9,10,44577,233966,7134
+15d42e80002c3f2a534984cb6f5ffa38,flagged: S2 only,0,True,False,escalate,low,True,0.01317591,27.3,9,8,40743,172951,6594
+4bce1357c18f56edfa4da236b615c3ca,fraud,1,True,True,escalate,low,True,0.015953119999999998,40.0,11,10,44668,237152,9294
+0d633657b1d4e8c6c678067a345abf0f,fraud,1,True,True,escalate,low,True,0.015549400000000001,36.2,11,12,42387,299280,8156
+51361bb487c51681beefe5823ead68f2,flagged: S1 only,0,True,True,escalate,medium,True,0.01462218,34.4,11,10,41962,235928,7739
+da20e022a35c10c4dad503ad9b2f118d,flagged: 2+ signals,0,True,True,escalate,high,True,0.01353267,29.9,9,8,40988,173027,7208
+99759c4c41396188a9fb5498650aa775,fraud,1,True,True,escalate,high,True,0.01457479,32.5,9,10,41760,236479,7714
+053cf8e0f4ce0eaabed32442b6376af3,random non-fraud,0,False,False,dismiss,high,True,0.013578259999999998,28.3,9,8,41423,173036,7125
+cd4172ed4c50a7d20734f86383b431ab,fraud,1,True,True,escalate,medium,True,0.01408621,30.4,9,10,41189,236041,6974
+c47871718bf732766cf638b1068bd9ab,fraud,1,False,False,escalate,medium,True,0.016111820000000002,37.2,11,12,44214,304132,8453
+12b04dcf249b2f3319290eb90c40ca60,flagged: 2+ signals,0,True,True,escalate,high,True,0.01648705,40.3,11,12,44096,301015,9313
+611fff72c27462a7197d771d34f200ab,fraud,1,True,True,escalate,high,True,0.01593619,39.7,11,10,43972,238179,9518
+13c924890f28c88907fe40817fc2bf75,random non-fraud,0,False,False,dismiss,medium,True,0.014645040000000002,28.3,10,12,42086,287114,6711
+70c3254616e8337772a0cd12e887c7bf,flagged: 2+ signals,0,True,True,escalate,high,True,0.015440470000000001,33.7,11,12,42601,300857,7821
+808c0f579b5ec7c1f9a623cd1ba95221,random non-fraud,0,False,False,dismiss,high,True,0.013031850000000001,25.4,9,8,40922,173465,6224

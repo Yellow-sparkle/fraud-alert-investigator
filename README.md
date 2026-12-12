@@ -104,7 +104,6 @@ The 50-alert scored run used the main path only, without the two subagents.
 - "Needs more info": 1 of 50.
 - Accuracy by confidence level: high 22 of 29, medium 5 of 9, low 4 of 11.
 - A second run gave the same recommendation on all 50.
-- Cost: $0.76 for the 50 alerts, about 1.5 cents and 34 seconds each.
 - Every alert's result is in [evals/scored_results.csv](evals/scored_results.csv): its true label, the rules, the logistic regression, and the agent's recommendation and confidence.
 
 Limits:
@@ -113,6 +112,24 @@ Limits:
 - The agent escalated exactly when one of the warning signs fired, so the decision follows a rule. The agent adds the checked evidence and a confidence level.
 - 3 of the 4 missed frauds were dismissed with high confidence: a normal amount at a normal time gives the tools nothing to see.
 - The scored run used one Haiku agent with the skill, without the subagents.
+
+### Cost, time and tokens
+
+From the same 50-alert run with Claude Haiku, as reported by Claude Code for each alert:
+
+| Per alert | Average | Range or note |
+|---|---|---|
+| Cost | $0.015 | $0.013 to $0.020 |
+| Time | 34 s | longest 51 s |
+| Turns (model calls in one investigation) | 10.5 | |
+| Tokens read from cache | 273,909 | the same instructions and tool results, re-read on every turn |
+| Tokens written to cache | 42,611 | |
+| Tokens written by the model | 7,959 | the note, plus its fixes when the number check blocks it |
+| Tokens in total | 324,491 | |
+
+All 50 alerts cost $0.76 and used 16.2 million tokens. A second run of the same 50 cost $0.75. At this average, 1,000 alerts would cost about $15. Recompute with `.venv/bin/python evals/cost_summary.py`, which reads the committed results file.
+
+The agent does not replace the analyst's review: every alert still goes to a person. Analyst time was not measured, so no time saving is claimed.
 
 The 11 hand-picked test cases (ordinary, edge and red-flag cases) are reported in [projects/eval-report.md](projects/eval-report.md).
 
@@ -165,6 +182,7 @@ The note is saved in `reports/case-notes/`, after it passes the number check.
 | Draw the 50-alert sample again | `.venv/bin/python evals/make_scored_sample.py` |
 | Run the agent on the sample (paid model calls) | `.venv/bin/python evals/run_scored.py --model haiku --tag scored` |
 | Score the sample | `.venv/bin/python evals/score_sample.py --run haiku+scored` |
+| Cost, time and tokens of the scored run | `.venv/bin/python evals/cost_summary.py` |
 
 ### Data analysis
 

@@ -68,5 +68,6 @@ were not run on the other 10 cases, so there is no high-effort or Opus row in th
   toward the score.
 - R7 (confidence fits) was graded by hand for the first two run sets only; the effort runs are
   not graded.
-- The scored 50-alert sample from the test file has not been run, so none of this is recall or
-  precision on real alerts.
+- The scored 50-alert sample from the test file had not been run when this was written, so none
+  of this is recall or precision on real alerts. It was run on 2026-12-12 with Haiku: see the
+  Results section of the [README](../README.md#results).
